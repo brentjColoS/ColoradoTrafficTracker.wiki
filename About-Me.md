@@ -1,7 +1,7 @@
 ﻿# About Me
 
 <p align="center">
-  ![_FWC1676](https://github.com/user-attachments/assets/fabd3369-e0e2-444d-8af1-0e2a18ca951e)" alt="Profile photo" width="240" /
+  <<img width="917" height="1058" alt="image" src="https://github.com/user-attachments/assets/8dcfc827-5002-4302-8c39-b150f9ff83a6" />">
 </p>
 
 ## Personal Introduction
