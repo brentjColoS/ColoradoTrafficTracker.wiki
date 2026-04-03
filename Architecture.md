@@ -1,17 +1,27 @@
 ﻿# Architecture
 
-## System overview
+## Quick Mental Model (Plain English)
 
-Colorado Traffic Tracker is a multi-module Java monorepo that models a production-like traffic data pipeline:
+Think of this system as a simple pipeline:
+
+1. `routes-service` says **what corridors to watch**.
+2. `ingest-service` asks external APIs for live traffic and **writes snapshots**.
+3. `api-service` reads those snapshots and **returns clean responses**.
+
+If one piece is down, the others still have clear responsibilities and are easier to debug.
+
+## System Overview
+
+Colorado Traffic Tracker is a multi-module Java monorepo built as a production-style traffic data pipeline:
 
 1. `routes-service` defines corridor boundaries.
 2. `ingest-service` polls external traffic data on a schedule.
-3. `api-service` exposes stored snapshots through a simple query API.
+3. `api-service` exposes stored snapshots through a query API.
 4. PostgreSQL/TimescaleDB stores normalized `traffic_sample` records.
 
-The system is designed around bounded responsibilities per service and environment-driven configuration.
+The design goal is separation of concerns: each service has one primary job.
 
-## Service boundaries
+## Service Boundaries
 
 ### routes-service
 
@@ -22,9 +32,8 @@ Key behavior:
 - Serves static corridor list from config (`routes.corridors`).
 - Endpoint: `GET /routes/corridors`.
 
-Why it exists:
-- Decouples route definitions from ingestion logic.
-- Enables future dynamic route management without touching poller code.
+In plain terms:
+- This is the "route list" service. It tells the poller what to monitor.
 
 ### ingest-service
 
@@ -39,13 +48,16 @@ Key behavior:
 - Persists snapshot rows to `traffic_sample`.
 
 Ingestion modes:
-- `point`: route-based sampled points plus incidents endpoint.
-- `tile`: vector tile flow/incidents extraction with quota-aware control.
+- `point`: sample route points and aggregate traffic values.
+- `tile`: read vector tiles for broader corridor coverage with quota-aware behavior.
+
+In plain terms:
+- This is the "worker" service. It does the heavy lifting and writes fresh data.
 
 Resilience patterns:
-- Per-call timeout and retry with backoff on transient faults (timeouts/5xx).
-- Graceful fallback on upstream errors.
-- Route geometry caching to reduce repeated route recomputation.
+- Timeout + retry with backoff for transient faults.
+- Graceful fallback if external calls fail.
+- Route geometry caching to reduce repeated work.
 
 ### api-service
 
@@ -56,11 +68,10 @@ Key behavior:
 - Reads latest sample by corridor from `traffic_sample`.
 - Endpoint: `GET /api/traffic/latest?corridor={name}`.
 
-Why it exists:
-- Separates read/query concerns from ingestion concerns.
-- Keeps client contract stable while ingestion evolves.
+In plain terms:
+- This is the "read layer". It gives clients a stable way to fetch results.
 
-## Data model
+## Data Model
 
 Primary table: `traffic_sample`
 
@@ -74,9 +85,10 @@ Fields:
 - `incidents_json` (JSON payload as text)
 - `polled_at` (UTC)
 
-This schema captures point-in-time corridor snapshots suitable for downstream trend analysis.
+In plain terms:
+- Each row is a point-in-time snapshot for one corridor.
 
-## Runtime topology
+## Runtime Topology
 
 ```text
 TomTom APIs ---> ingest-service ---> PostgreSQL/TimescaleDB ---> api-service clients
@@ -85,9 +97,9 @@ TomTom APIs ---> ingest-service ---> PostgreSQL/TimescaleDB ---> api-service cli
              routes-service
 ```
 
-## Configuration model
+## Configuration Model
 
-Configuration is primarily environment variable driven:
+Configuration is environment-variable driven:
 
 - `TOMTOM_API_KEY`
 - `TRAFFIC_MODE` (`point` or `tile`)
@@ -97,38 +109,38 @@ Configuration is primarily environment variable driven:
 - `SPRING_DATASOURCE_*`
 - `ROUTES_BASE_URL`
 
-Default local values are documented in `.env.example`.
+Defaults are documented in `.env.example`.
 
-## Deployment model
+In plain terms:
+- You usually do not edit Java code to change runtime behavior; you set environment values.
+
+## Deployment Model
 
 Default deployment path:
-- `docker-compose.yml` launches db + three services with explicit ports.
+- `docker-compose.yml` starts db + all services.
 
 Service ports:
 - `api-service`: `8080`
 - `routes-service`: `8081`
 - `ingest-service`: `8082`
-- DB: `5432` (configurable via `PGHOST_PORT`)
+- db: `5432` (via `PGHOST_PORT`)
 
-## Scalability notes
+## Tradeoffs and Assumptions
 
-Current design favors clarity and correctness over horizontal scale. Natural scale-up paths:
+- External API quality and quotas are provider-constrained.
+- Current ingest stores snapshots, not full raw event streams.
+- API surface is intentionally small for MVP clarity.
 
-- Add message queue between ingestion and storage for backpressure handling.
-- Partition ingestion by corridor group.
-- Move from JSON text incidents to normalized incident tables for analytical queries.
-- Add caching layer for frequent read endpoints.
+## What This Project Is Intentionally Teaching
 
-## Tradeoffs and assumptions
+- Practical service decomposition
+- Real-world API failure handling
+- Data pipeline thinking (poll -> transform -> persist -> query)
+- Documentation and runbook discipline for maintainability
 
-- External data quality and API quotas are provider-constrained.
-- Ingestion stores snapshots, not raw full-fidelity event streams.
-- Initial API favors minimal read interface for fast iteration.
-- Security model currently assumes trusted network deployment for internal services.
+## Future Directions
 
-## Future architecture directions
-
-- Add dedicated analytics service for trend windows and anomaly detection.
-- Add OpenTelemetry traces and centralized metrics dashboards.
-- Add authentication/authorization for public API exposure.
-- Add migration tooling (Flyway/Liquibase) for schema evolution governance.
+- Add historical analytics endpoints
+- Add stronger observability (metrics/tracing dashboards)
+- Add auth for externally exposed APIs
+- Add schema migration tooling (Flyway/Liquibase)

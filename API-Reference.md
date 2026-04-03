@@ -1,10 +1,16 @@
 ﻿# API Reference
 
+## How to Read This Page
+
+- `routes-service` tells you what corridors exist.
+- `api-service` gives you the latest saved sample for a corridor.
+- `ingest-service` is mostly internal; it writes data, it is not a primary public API.
+
 ## Base URLs (local default)
 
 - `api-service`: `http://localhost:8080`
 - `routes-service`: `http://localhost:8081`
-- `ingest-service`: `http://localhost:8082` (internal poller, no public domain API currently)
+- `ingest-service`: `http://localhost:8082` (internal poller)
 
 ## routes-service
 
@@ -36,6 +42,9 @@ Example response:
 Status codes:
 - `200 OK`
 
+In plain terms:
+- If this endpoint fails, ingest has no route list and may skip polling.
+
 ## api-service
 
 ### GET `/api/traffic/latest?corridor={name}`
@@ -43,7 +52,7 @@ Status codes:
 Returns the newest persisted traffic sample for the given corridor.
 
 Query params:
-- `corridor` (required): corridor key, for example `I25`.
+- `corridor` (required), for example `I25`.
 
 Example request:
 
@@ -68,8 +77,11 @@ Example response:
 
 Status codes:
 - `200 OK` when data exists.
-- `400 Bad Request` when `corridor` is missing/blank.
-- `404 Not Found` when corridor has no data yet.
+- `400 Bad Request` when `corridor` is missing or blank.
+- `404 Not Found` when that corridor has no saved sample yet.
+
+In plain terms:
+- `404` usually means "not polled yet" for that corridor, not necessarily a server bug.
 
 ### GET `/api/traffic/health`
 
@@ -90,18 +102,21 @@ ok
 Status codes:
 - `200 OK`
 
-## Actuator endpoints
+## Actuator Endpoints
 
-Both `routes-service`, `ingest-service`, and `api-service` include Spring Boot Actuator dependency. Exposed endpoints depend on runtime configuration.
+`routes-service`, `ingest-service`, and `api-service` include Spring Boot Actuator.
 
-## Error handling conventions
+In plain terms:
+- Actuator helps inspect health/metrics. Exact exposed endpoints depend on runtime config.
 
-- Validation failures use HTTP status codes (`400`/`404`) from controller logic.
-- Ingestion-related transient failures are logged and skipped without crashing poll cycles.
+## Error Handling Conventions
 
-## Planned API expansion
+- Input validation failures return `400` or `404`.
+- Ingestion transient failures are logged and skipped so polling can continue.
 
-Planned endpoints are tracked in [docs/ROADMAP.md](ROADMAP.md), including:
+## Planned API Expansion
+
+Planned endpoints are tracked in [Roadmap](Roadmap), including:
 - historical windows by corridor,
-- comparison across corridors,
+- corridor comparisons,
 - incident-focused query APIs.

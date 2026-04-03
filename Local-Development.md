@@ -1,11 +1,21 @@
 ﻿# Local Development
 
+## Fast Path (10-15 Minutes)
+
+If you just want to see the system running quickly:
+
+1. Copy env template and add your API key.
+2. Run Docker Compose.
+3. Hit health and sample endpoints.
+
+That is enough to validate the full pipeline.
+
 ## Prerequisites
 
 - Java 21
-- Maven Wrapper (`mvnw` included in repo)
+- Maven Wrapper (`mvnw` included)
 - Docker + Docker Compose
-- Optional: `curl` for endpoint checks
+- Optional: `curl`
 
 ## 1. Clone and configure
 
@@ -15,11 +25,20 @@ cd ColoradoTrafficTracker
 cp .env.example .env
 ```
 
-Set a valid TomTom key in `.env`:
+PowerShell alternative:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set a valid key in `.env`:
 
 ```env
 TOMTOM_API_KEY=your_real_key_here
 ```
+
+In plain terms:
+- Without a valid key, ingest will start but skip real polling.
 
 ## 2. Build all modules
 
@@ -45,6 +64,9 @@ This launches:
 - `ingest-service` on `8082`
 - `api-service` on `8080`
 
+In plain terms:
+- Compose is the easiest way to start the full stack together.
+
 ## 4. Verify service readiness
 
 ```bash
@@ -57,6 +79,8 @@ After at least one poll interval:
 ```bash
 curl "http://localhost:8080/api/traffic/latest?corridor=I25"
 ```
+
+If you get `404` on `latest`, wait one more poll cycle and retry.
 
 ## 5. Run services individually (without Compose)
 
@@ -74,19 +98,16 @@ docker compose up db -d
 ./mvnw -pl api-service spring-boot:run
 ```
 
-Ensure datasource and `ROUTES_BASE_URL` values point to reachable services.
+Ensure datasource and `ROUTES_BASE_URL` point to reachable services.
 
-## Environment variables
+## Environment Variables (Most Important)
 
-Common settings:
-
-- `TOMTOM_API_KEY`: required for ingest.
+- `TOMTOM_API_KEY`: required for ingest data collection.
 - `TRAFFIC_MODE`: `point` or `tile`.
-- `TRAFFIC_TILE_ZOOM`: tile mode zoom.
-- `TRAFFIC_TILE_CONCURRENCY`: tile HTTP concurrency.
+- `TRAFFIC_TILE_ZOOM`: tile detail level (higher can mean more requests).
+- `TRAFFIC_TILE_CONCURRENCY`: parallel tile calls.
 - `TRAFFIC_TILE_ROUTE_BUFFER_METERS`: route proximity filter.
-- `SPRING_DATASOURCE_URL`: JDBC URL.
-- `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`.
+- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`.
 
 See `.env.example` for defaults.
 
@@ -104,8 +125,14 @@ Run one module:
 ./mvnw -pl ingest-service test
 ```
 
-## IDE notes
+## Troubleshooting Quick Notes
 
-- Open the repository root as a Maven multi-module project.
+- No data in API: check `TOMTOM_API_KEY` and ingest logs.
+- `latest` returns `404`: corridor likely has no rows yet.
+- Services fail to connect: confirm ports and datasource URL values.
+
+## IDE Notes
+
+- Open repo root as a Maven multi-module project.
 - Use Java 21 SDK in IDE settings.
-- Enable annotation processing if your IDE requires it for Spring metadata support.
+- Enable annotation processing if your IDE needs it.
