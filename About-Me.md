@@ -1,7 +1,7 @@
 ﻿# About Me
 
 <p align="center">
-  <<img width="917" height="1058" alt="image" src="https://github.com/user-attachments/assets/8dcfc827-5002-4302-8c39-b150f9ff83a6" />">
+  <img src="images/profile.jpg" alt="Profile photo" width="260" />
 </p>
 
 ## Personal Introduction

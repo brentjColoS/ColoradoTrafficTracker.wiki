@@ -4,6 +4,10 @@
 
 [Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
 
+<p align="center">
+  <img src="images/profile.jpg" alt="Profile photo" width="220" />
+</p>
+
 ## Why This Project
 
 Colorado traffic systems generate a lot of data, but turning that into reliable, usable outputs takes thoughtful engineering. This project showcases how I approach real backend work: clear service boundaries, resilient integrations, practical observability, and maintainable documentation.
