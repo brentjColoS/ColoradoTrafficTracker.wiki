@@ -24,9 +24,6 @@ I’ve also worked in operations leadership roles, which shaped how I think abou
 - Writing documentation and runbooks that help other developers onboard quickly
 - Connecting backend engineering decisions to real product and operational outcomes
 
-## Contact / Links
+## Contact
 
-- GitHub:
-- LinkedIn:
-- Portfolio:
-- Email (optional):
+- Email: brent.jackson219@gmail.com
