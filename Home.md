@@ -23,9 +23,9 @@ Colorado traffic systems generate a lot of data, but turning that into reliable,
   <img src="images/profile.jpg" alt="Profile photo" width="220" />
 </p>
 
-I’m a software engineer who enjoys turning rough ideas into reliable products. I like practical architecture, clean APIs, and software that teams can actually maintain.
+I’m a Computer Science graduate from Colorado State University (December 2025) focused on backend/software engineering with Java, Spring, REST APIs, PostgreSQL, and Docker.
 
-Colorado Traffic Tracker has taken longer than I originally hoped because I’ve had to balance development with everyday life responsibilities. I keep returning to it because I genuinely enjoy building it, and I care about finishing with quality.
+This project reflects how I like to work: build useful systems end-to-end, document decisions clearly, and improve reliability through testing and iteration. It has taken longer than I first planned due to everyday life responsibilities, but I keep returning to it because I genuinely enjoy the work and care about finishing with quality.
 
 ## Explore The Project
 
