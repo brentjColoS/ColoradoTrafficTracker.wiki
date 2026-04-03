@@ -1,6 +1,6 @@
 ﻿# Colorado Traffic Tracker
 
-> A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
+### A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
 
 [Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
 
