@@ -6,54 +6,23 @@
 
 ## Personal Introduction
 
-I’m a software engineer who likes building things that are useful, reliable, and maintainable. I enjoy taking projects from rough concept to working product, including requirements, API design, backend implementation, testing, and documentation.
+I’m a software engineer who likes building things that are useful, reliable, and maintainable. I enjoy taking projects from concept to working product, especially on backend services, APIs, testing, and documentation.
 
 Colorado Traffic Tracker has taken longer than I originally hoped because I’ve had to balance development with everyday life responsibilities. Even with that challenge, I keep coming back to it because I genuinely enjoy solving the technical problems it presents. The project is still in progress, and that reflects how I approach engineering: steady iteration, long-term ownership, and commitment to quality.
 
-## Education
+## Background
 
-**Bachelor of Science in Computer Science**  
-Colorado State University, Fort Collins, Colorado  
-Graduated: **December 2025**
+I earned a Bachelor of Science in Computer Science from Colorado State University (December 2025). My academic and project work built a foundation in software engineering, algorithms, databases, systems, and networking, which directly supports the architecture and implementation decisions in this project.
 
-## Selected Coursework (Transcript-Based)
+I’ve also worked in operations leadership roles, which shaped how I think about execution, accountability, and delivering dependable results under real constraints.
 
-Upper-division and core coursework that shaped my engineering foundation:
+## What I’m Intentionally Learning Through This Project
 
-- Algorithms - Theory and Practice
-- Software Engineering
-- Software Testing (and Software Testing Lab)
-- Computer Architecture (and Lab)
-- Computer Networks and the Internet (and Lab)
-- Systems Security
-- Database Systems
-- Operating Systems
-- Data Structures
-- Discrete Structures and Their Applications
-- Computer Systems Foundations
-- Software Development / Software Development with C++
-- Linear Algebra for Data Science
-- Intro to Applied Statistical Methods
-- Mathematics for Computational Science I
-
-My academic path includes persistence and clear growth over time, including retaking early coursework when needed and completing advanced CS coursework successfully later in the program.
-
-## Technical Profile
-
-- **Languages:** Java, Python, C++, SQL, JavaScript
-- **Frameworks/Tools:** Spring Boot, REST/JSON, Docker, Maven, JDBC, Git/GitHub, Postman, React, JUnit
-- **Platforms/Practices:** Linux, PostgreSQL, Microservices, CI/CD, Agile, TDD, mutation testing
-- **LLM Workflow:** I use LLM tools for debugging, test generation, refactoring, and documentation, with deliberate validation of outputs before adoption.
-
-## Professional Background
-
-Beyond software projects, I’ve held operations leadership roles that strengthened my planning, communication, and execution skills:
-
-- Operations Manager, Maverik (Timnath, CO)
-- Manager, Pickle Barrel Bar & Grill (Fort Collins, CO)
-- Training Manager, AirCity 360 (Colorado Springs, CO)
-
-Those roles reinforced habits that carry into engineering work: accountability, systems thinking, and delivering reliable results under constraints.
+- Designing service boundaries that stay simple as requirements evolve
+- Improving reliability with retries, timeouts, and defensive error handling
+- Building stronger test and validation workflows for backend services
+- Writing documentation and runbooks that help other developers onboard quickly
+- Connecting backend engineering decisions to real product and operational outcomes
 
 ## Contact / Links
 

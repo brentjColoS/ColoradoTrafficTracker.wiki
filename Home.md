@@ -23,9 +23,9 @@ Colorado traffic systems generate a lot of data, but turning that into reliable,
   <img src="images/profile.jpg" alt="Profile photo" width="220" />
 </p>
 
-I’m a Computer Science graduate from Colorado State University (December 2025) focused on backend/software engineering with Java, Spring, REST APIs, PostgreSQL, and Docker.
+I’m a Computer Science graduate from Colorado State University focused on backend/software engineering.
 
-This project reflects how I like to work: build useful systems end-to-end, document decisions clearly, and improve reliability through testing and iteration. It has taken longer than I first planned due to everyday life responsibilities, but I keep returning to it because I genuinely enjoy the work and care about finishing with quality.
+I’m using this project as a practical long-term build to strengthen the areas I care most about: microservice design, resilient API integrations, testing strategy, and operational quality. It has taken longer than I first expected because of everyday life commitments, but I keep returning to it because I genuinely enjoy the work and want the final result to be something I’m proud to ship.
 
 ## Explore The Project
 
