@@ -1,12 +1,12 @@
 ﻿# Colorado Traffic Tracker
 
-### A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
+> A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
 
 [Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
 
 ## Why This Project
 
-Colorado traffic systems generate a lot of data, but turning that into reliable, usable outputs takes thoughtful engineering. This project showcases how I approach real backend work: clear service boundaries, resilient integrations, practical observability, and maintainable documentation.
+Colorado traffic systems generate a lot of data, but turning that into reliable, usable outputs takes thoughtful engineering. This project shows how I approach backend work in practice: clear service boundaries, resilient integrations, practical observability, and maintainable documentation.
 
 ## What You'll Find
 
