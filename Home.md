@@ -1,30 +1,29 @@
 ﻿# Colorado Traffic Tracker
 
-Welcome to the project wiki.
+> A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
 
-## Statement
+[Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
 
-Colorado Traffic Tracker is a software engineering portfolio project focused on building a clean, production-style backend for live traffic ingestion, corridor-level analysis, and API delivery.
+## Why This Project
 
-## Brief Summary
+Colorado traffic systems generate a lot of data, but turning that into reliable, usable outputs takes thoughtful engineering. This project showcases how I approach real backend work: clear service boundaries, resilient integrations, practical observability, and maintainable documentation.
 
-This system is split into focused services:
+## What You'll Find
 
-- `routes-service`: provides corridor definitions.
-- `ingest-service`: polls upstream traffic APIs and stores snapshots.
-- `api-service`: serves query endpoints for latest traffic data.
+| Area | What it demonstrates |
+|---|---|
+| Multi-service design | Clear boundaries across route configuration, ingestion, and query APIs |
+| Backend reliability | Retry logic, timeout handling, and defensive integration patterns |
+| Data pipeline thinking | Polling, normalization, and persisted snapshots for analysis |
+| Delivery quality | Documentation, runbooks, and CI workflow for maintainability |
 
-The goal is to demonstrate real engineering practices: service boundaries, resilient integrations, operational thinking, and clear documentation.
+## Builder Snapshot
 
-## Here's Me
+I’m a software engineer who enjoys turning rough ideas into reliable products. I like practical architecture, clean APIs, and software that teams can actually maintain.
 
-![Profile Photo](images/profile.jpg)
+Colorado Traffic Tracker has taken longer than I originally hoped because I’ve had to balance development with everyday life responsibilities. I keep returning to it because I genuinely enjoy building it, and I care about finishing with quality.
 
-I’m a software engineer who likes building practical, reliable software that teams can maintain and trust. I enjoy taking projects from rough concept to working product across backend services, APIs, and technical documentation.
-
-Colorado Traffic Tracker has taken longer than I first planned because I’ve had to balance development with everyday life responsibilities, but I keep coming back to it because I genuinely enjoy the work and the learning process.
-
-## Start Here
+## Explore The Project
 
 - [Architecture](Architecture)
 - [API Reference](API-Reference)
