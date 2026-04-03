@@ -1,16 +1,33 @@
-﻿# API Reference
+# API Reference
 
-## How to Read This Page
+## How to read this page
 
 - `routes-service` tells you what corridors exist.
-- `api-service` gives you the latest saved sample for a corridor.
-- `ingest-service` is mostly internal; it writes data, it is not a primary public API.
+- `api-service` provides query endpoints over stored data.
+- `ingest-service` is the writer and operational component.
 
-## Base URLs (local default)
+## Base URLs (local defaults)
 
 - `api-service`: `http://localhost:8080`
 - `routes-service`: `http://localhost:8081`
-- `ingest-service`: `http://localhost:8082` (internal poller)
+- `ingest-service`: `http://localhost:8082`
+
+## Authentication model
+
+Most `api-service` endpoints require an API key header:
+
+```http
+X-API-Key: your_key_here
+```
+
+Public endpoints:
+- `GET /api/traffic/health`
+- `GET /dashboard/`
+- `GET /actuator/health`
+- `GET /actuator/info`
+
+In plain terms:
+- If you forget `X-API-Key`, protected endpoints will return `401 Unauthorized`.
 
 ## routes-service
 
@@ -18,105 +35,114 @@
 
 Returns configured corridor definitions.
 
-Example request:
-
 ```bash
 curl "http://localhost:8081/routes/corridors"
 ```
 
-Example response:
-
-```json
-[
-  {
-    "name": "I25",
-    "bbox": "40.627367,-105.031128,39.700390,-104.970703"
-  },
-  {
-    "name": "I70",
-    "bbox": "39.797997,-106.437378,39.492291,-104.963837"
-  }
-]
-```
-
 Status codes:
 - `200 OK`
-
-In plain terms:
-- If this endpoint fails, ingest has no route list and may skip polling.
 
 ## api-service
 
 ### GET `/api/traffic/latest?corridor={name}`
 
-Returns the newest persisted traffic sample for the given corridor.
-
-Query params:
-- `corridor` (required), for example `I25`.
-
-Example request:
+Returns the newest persisted sample for one corridor.
 
 ```bash
-curl "http://localhost:8080/api/traffic/latest?corridor=I25"
-```
-
-Example response:
-
-```json
-{
-  "id": 412,
-  "corridor": "I25",
-  "avgCurrentSpeed": 48.2,
-  "avgFreeflowSpeed": 63.0,
-  "minCurrentSpeed": 27.0,
-  "confidence": 0.91,
-  "incidentsJson": "{\"incidents\":[{\"properties\":{\"roadNumbers\":[\"I25\"],\"iconCategory\":1,\"delay\":240}}]}",
-  "polledAt": "2026-04-03T14:26:50.051247Z"
-}
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
 ```
 
 Status codes:
-- `200 OK` when data exists.
-- `400 Bad Request` when `corridor` is missing or blank.
-- `404 Not Found` when that corridor has no saved sample yet.
+- `200 OK` when data exists
+- `400 Bad Request` when corridor is blank
+- `404 Not Found` when that corridor has no saved sample yet
+- `401 Unauthorized` when API key is missing/invalid
 
-In plain terms:
-- `404` usually means "not polled yet" for that corridor, not necessarily a server bug.
+### GET `/api/traffic/history?corridor={name}&windowMinutes=180&limit=120`
+
+Returns recent sample history for a corridor.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/history?corridor=I25&windowMinutes=180&limit=120"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+### GET `/api/traffic/corridors`
+
+Returns distinct corridor names seen in stored samples.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/corridors"
+```
+
+Status codes:
+- `200 OK`
+- `401 Unauthorized`
+
+### GET `/api/traffic/anomalies?corridor={name}&windowMinutes=180&baselineMinutes=1440&zThreshold=2.0`
+
+Runs baseline z-score anomaly detection for recent low-speed events.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/anomalies?corridor=I25&windowMinutes=180&baselineMinutes=1440&zThreshold=2.0"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid parameters
+- `401 Unauthorized`
+
+### GET `/api/traffic/forecast?corridor={name}&horizonMinutes=60&windowMinutes=720&stepMinutes=15`
+
+Generates short-horizon speed projections using a local linear trend model.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/forecast?corridor=I25&horizonMinutes=60&windowMinutes=720&stepMinutes=15"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
 
 ### GET `/api/traffic/health`
 
-Simple service health endpoint.
-
-Example request:
+Simple liveness endpoint.
 
 ```bash
 curl "http://localhost:8080/api/traffic/health"
 ```
 
-Example response:
+Status codes:
+- `200 OK`
+
+### GET `/dashboard/`
+
+Serves a browser dashboard that calls protected APIs using an API key entered in-page.
 
 ```text
-ok
+http://localhost:8080/dashboard/
 ```
 
 Status codes:
 - `200 OK`
 
-## Actuator Endpoints
+## Actuator endpoints
 
-`routes-service`, `ingest-service`, and `api-service` include Spring Boot Actuator.
+Actuator is enabled for operational checks. Common examples:
 
-In plain terms:
-- Actuator helps inspect health/metrics. Exact exposed endpoints depend on runtime config.
+```bash
+curl "http://localhost:8082/actuator/health"
+curl "http://localhost:8082/actuator/metrics"
+```
 
-## Error Handling Conventions
+## Error handling conventions
 
-- Input validation failures return `400` or `404`.
-- Ingestion transient failures are logged and skipped so polling can continue.
-
-## Planned API Expansion
-
-Planned endpoints are tracked in [Roadmap](Roadmap), including:
-- historical windows by corridor,
-- corridor comparisons,
-- incident-focused query APIs.
+- Validation failures return `400`.
+- Unknown corridor data returns `404` for `latest`.
+- Missing/invalid API key returns `401` on protected routes.
+- Rate-limit breaches return `429`.

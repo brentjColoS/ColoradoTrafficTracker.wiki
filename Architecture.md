@@ -1,27 +1,26 @@
-﻿# Architecture
+# Architecture
 
-## Quick Mental Model (Plain English)
+## Quick mental model (plain English)
 
-Think of this system as a simple pipeline:
+Think of this system as a pipeline:
 
-1. `routes-service` says **what corridors to watch**.
-2. `ingest-service` asks external APIs for live traffic and **writes snapshots**.
-3. `api-service` reads those snapshots and **returns clean responses**.
+1. `routes-service` defines what to watch.
+2. `ingest-service` polls upstream traffic data and writes normalized snapshots.
+3. `api-service` reads those snapshots and returns stable query responses.
+4. `/dashboard/` consumes those query endpoints for human-friendly visualization.
 
-If one piece is down, the others still have clear responsibilities and are easier to debug.
+## System overview
 
-## System Overview
-
-Colorado Traffic Tracker is a multi-module Java monorepo built as a production-style traffic data pipeline:
+Colorado Traffic Tracker is a multi-module Java monorepo built as a production-style data platform:
 
 1. `routes-service` defines corridor boundaries.
-2. `ingest-service` polls external traffic data on a schedule.
-3. `api-service` exposes stored snapshots through a query API.
-4. PostgreSQL/TimescaleDB stores normalized `traffic_sample` records.
+2. `ingest-service` polls external APIs on a schedule.
+3. `api-service` exposes stored snapshots through read endpoints.
+4. PostgreSQL/TimescaleDB stores traffic snapshots and normalized incidents.
 
-The design goal is separation of concerns: each service has one primary job.
+Design intent: clear service boundaries so each module can be understood, tested, and operated independently.
 
-## Service Boundaries
+## Service boundaries
 
 ### routes-service
 
@@ -32,63 +31,64 @@ Key behavior:
 - Serves static corridor list from config (`routes.corridors`).
 - Endpoint: `GET /routes/corridors`.
 
-In plain terms:
-- This is the "route list" service. It tells the poller what to monitor.
-
 ### ingest-service
 
 Responsibility:
-- Core ingestion and transformation engine.
+- Ingestion, transformation, and persistence.
 
 Key behavior:
 - Scheduled poll (`traffic.pollSeconds`).
-- Pulls corridor list from `routes-service`.
-- Calls TomTom traffic/routing APIs.
+- Fetches corridor list from `routes-service`.
+- Calls TomTom traffic and routing APIs.
 - Computes aggregate speed metrics and corridor-filtered incidents.
-- Persists snapshot rows to `traffic_sample`.
+- Persists snapshots and incident records.
 
 Ingestion modes:
-- `point`: sample route points and aggregate traffic values.
-- `tile`: read vector tiles for broader corridor coverage with quota-aware behavior.
-
-In plain terms:
-- This is the "worker" service. It does the heavy lifting and writes fresh data.
+- `point`: sample route points and aggregate values.
+- `tile`: read vector tiles for broader coverage with quota-aware behavior.
 
 Resilience patterns:
-- Timeout + retry with backoff for transient faults.
-- Graceful fallback if external calls fail.
-- Route geometry caching to reduce repeated work.
+- timeout and retry with backoff,
+- graceful fallback on upstream errors,
+- route geometry caching to reduce repeated work.
+
+Observability patterns:
+- poll and corridor metrics,
+- correlation-friendly logging context,
+- health indicators for ingest gap and quota pressure.
 
 ### api-service
 
 Responsibility:
-- Consumer-facing read API.
+- Consumer-facing read API and dashboard host.
 
 Key behavior:
-- Reads latest sample by corridor from `traffic_sample`.
-- Endpoint: `GET /api/traffic/latest?corridor={name}`.
+- Serves latest/history/corridors/anomalies/forecast traffic endpoints.
+- Applies API key auth, per-minute rate limiting, and response caching.
+- Serves `/dashboard/` static UI for manual exploration.
 
-In plain terms:
-- This is the "read layer". It gives clients a stable way to fetch results.
+## Data model
 
-## Data Model
+### `traffic_sample`
 
-Primary table: `traffic_sample`
-
-Fields:
-- `id` (generated)
+- `id`
 - `corridor`
 - `avg_current_speed`
 - `avg_freeflow_speed`
 - `min_current_speed`
 - `confidence`
-- `incidents_json` (JSON payload as text)
-- `polled_at` (UTC)
+- `incidents_json`
+- `polled_at`
+
+### `traffic_incident`
+
+Normalized incident records linked to the parent sample for relational querying and retention workflows.
 
 In plain terms:
-- Each row is a point-in-time snapshot for one corridor.
+- `traffic_sample` is the time-series snapshot table.
+- `traffic_incident` stores incident details in queryable rows.
 
-## Runtime Topology
+## Runtime topology
 
 ```text
 TomTom APIs ---> ingest-service ---> PostgreSQL/TimescaleDB ---> api-service clients
@@ -97,50 +97,44 @@ TomTom APIs ---> ingest-service ---> PostgreSQL/TimescaleDB ---> api-service cli
              routes-service
 ```
 
-## Configuration Model
+## Configuration model
 
-Configuration is environment-variable driven:
+Primary runtime knobs are env-driven:
 
 - `TOMTOM_API_KEY`
-- `TRAFFIC_MODE` (`point` or `tile`)
+- `TRAFFIC_MODE`
 - `TRAFFIC_TILE_ZOOM`
 - `TRAFFIC_TILE_CONCURRENCY`
 - `TRAFFIC_TILE_ROUTE_BUFFER_METERS`
+- `TRAFFIC_RETENTION_*`
+- `TRAFFIC_OBS_*`
+- `API_SECURITY_*`
+- `API_RATE_LIMIT_*`
 - `SPRING_DATASOURCE_*`
 - `ROUTES_BASE_URL`
 
 Defaults are documented in `.env.example`.
 
-In plain terms:
-- You usually do not edit Java code to change runtime behavior; you set environment values.
+## Deployment model
 
-## Deployment Model
+Default path:
+- `docker-compose.yml` starts DB + all services.
 
-Default deployment path:
-- `docker-compose.yml` starts db + all services.
-
-Service ports:
+Ports:
 - `api-service`: `8080`
 - `routes-service`: `8081`
 - `ingest-service`: `8082`
-- db: `5432` (via `PGHOST_PORT`)
+- DB: `5432` (via `PGHOST_PORT`)
 
-## Tradeoffs and Assumptions
+## Current tradeoffs
 
-- External API quality and quotas are provider-constrained.
-- Current ingest stores snapshots, not full raw event streams.
-- API surface is intentionally small for MVP clarity.
+- Upstream API quality and quotas remain external constraints.
+- Forecasting and anomaly detection are intentionally lightweight first models.
+- Dashboard is intentionally simple and API-key driven for portfolio clarity.
 
-## What This Project Is Intentionally Teaching
+## Next directions
 
-- Practical service decomposition
-- Real-world API failure handling
-- Data pipeline thinking (poll -> transform -> persist -> query)
-- Documentation and runbook discipline for maintainability
-
-## Future Directions
-
-- Add historical analytics endpoints
-- Add stronger observability (metrics/tracing dashboards)
-- Add auth for externally exposed APIs
-- Add schema migration tooling (Flyway/Liquibase)
+- Expand comparative/historical analytics endpoints.
+- Add cloud deployment manifests and environment guides.
+- Add deeper end-to-end and UI test coverage.
+- Add SLO-oriented operational documentation.

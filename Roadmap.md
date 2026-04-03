@@ -1,53 +1,52 @@
-﻿# Roadmap
+# Roadmap
 
-This roadmap outlines how the project moves from solid MVP to production-strength platform.
+This roadmap tracks what is done and what is next as the project moves from a strong portfolio build to deeper production readiness.
 
-## Current stage
+## Current stage (April 2026)
 
-- MVP complete for corridor ingest + latest snapshot read API.
+- Core platform and stretch goals are complete:
+  - ingest pipeline with point/tile modes,
+  - read APIs (`latest`, `history`, `corridors`),
+  - data governance foundation (Flyway, retention, incident normalization),
+  - observability and health indicators,
+  - API security, throttling, and caching,
+  - anomaly detection, forecasting, and a browser dashboard.
 
-## Milestone 1: API maturity
+## Completed milestones
 
-**Target outcomes**
-- Add historical endpoint (`/api/traffic/history?corridor=...&window=...`)
-- Add corridor list endpoint in `api-service`
-- Introduce response DTOs to decouple persistence entities from API contracts
+### Milestone 1: API maturity
 
-**Success criteria**
-- Clients can retrieve latest + recent trend slices without DB access.
+- Added historical endpoint (`/api/traffic/history`).
+- Added corridor list endpoint (`/api/traffic/corridors`).
+- Added DTO-based API contracts.
 
-## Milestone 2: Data governance
+### Milestone 2: Data governance
 
-**Target outcomes**
-- Introduce migration tooling (Flyway/Liquibase)
-- Define retention and archival strategy
-- Normalize incidents into dedicated relational tables
+- Added Flyway migrations in services.
+- Added retention/archival cleanup strategy.
+- Normalized incidents into dedicated relational rows.
 
-**Success criteria**
-- Schema evolution is versioned and reproducible.
+### Milestone 3: Observability
 
-## Milestone 3: Observability
+- Added poll-cycle and per-corridor metrics.
+- Added correlation-aware logging context.
+- Added health indicators for ingestion gap and tile quota pressure.
 
-**Target outcomes**
-- Structured logging with correlation IDs
-- Metrics for poll success/failure, latency, and ingest volume
-- Alerts for ingestion gaps and quota pressure
+### Milestone 4: Productization
 
-**Success criteria**
-- Operational health is diagnosable without deep code-level debugging.
+- Added API key auth and role-based endpoint security.
+- Added per-minute throttling.
+- Added response caching and cloud profile.
 
-## Milestone 4: Productization
+### Stretch goals
 
-**Target outcomes**
-- Authn/authz for API endpoints
-- Usage throttling and caching
-- Cloud deployment profile
+- Added corridor anomaly detection endpoint.
+- Added congestion forecasting endpoint.
+- Added browser dashboard for live/historical view.
 
-**Success criteria**
-- Externally consumable service posture with baseline security controls.
+## Next-up backlog
 
-## Stretch goals
-
-- Corridor anomaly detection
-- Congestion forecasting integration
-- Frontend dashboard for live and historical visualization
+- Add deployment manifests for cloud runtime targets (for example container app or Kubernetes variants).
+- Add richer test coverage for dashboard and end-to-end API flows.
+- Add SLO-style operational targets and alert wiring guidance.
+- Add stronger historical analytics (corridor comparison and time-of-day trends).

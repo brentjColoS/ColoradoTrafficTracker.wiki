@@ -1,14 +1,11 @@
-﻿# Local Development
+# Local Development
 
-## Fast Path (10-15 Minutes)
+## Fast path (10-15 minutes)
 
-If you just want to see the system running quickly:
-
-1. Copy env template and add your API key.
+1. Copy `.env.example` to `.env` and set `TOMTOM_API_KEY`.
 2. Run Docker Compose.
-3. Hit health and sample endpoints.
-
-That is enough to validate the full pipeline.
+3. Verify health endpoints and one protected API call.
+4. Open dashboard in browser.
 
 ## Prerequisites
 
@@ -17,7 +14,7 @@ That is enough to validate the full pipeline.
 - Docker + Docker Compose
 - Optional: `curl`
 
-## 1. Clone and configure
+## 1) Clone and configure
 
 ```bash
 git clone <your-fork-or-repo-url>
@@ -25,22 +22,24 @@ cd ColoradoTrafficTracker
 cp .env.example .env
 ```
 
-PowerShell alternative:
+PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Set a valid key in `.env`:
+Set required values in `.env`:
 
 ```env
 TOMTOM_API_KEY=your_real_key_here
+API_SECURITY_KEYS=dev-local-key
 ```
 
 In plain terms:
-- Without a valid key, ingest will start but skip real polling.
+- Without a real TomTom key, ingest cannot collect real traffic data.
+- Without the API key header, protected `api-service` routes return `401`.
 
-## 2. Build all modules
+## 2) Build all modules
 
 ```bash
 ./mvnw clean verify
@@ -52,45 +51,44 @@ Windows PowerShell:
 .\mvnw.cmd clean verify
 ```
 
-## 3. Run with Docker Compose
+## 3) Run with Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
 This launches:
-- `db` (Timescale/Postgres)
+- `db` on `5432`
 - `routes-service` on `8081`
 - `ingest-service` on `8082`
 - `api-service` on `8080`
 
-In plain terms:
-- Compose is the easiest way to start the full stack together.
-
-## 4. Verify service readiness
+## 4) Verify readiness
 
 ```bash
 curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl "http://localhost:8082/actuator/health"
 ```
 
-After at least one poll interval:
+Dashboard:
 
-```bash
-curl "http://localhost:8080/api/traffic/latest?corridor=I25"
+```text
+http://localhost:8080/dashboard/
 ```
 
-If you get `404` on `latest`, wait one more poll cycle and retry.
+If `latest` returns `404`, wait one poll cycle and retry.
 
-## 5. Run services individually (without Compose)
+## 5) Run services individually (optional)
 
-### Start database container only
+Start database only:
 
 ```bash
 docker compose up db -d
 ```
 
-### Run services in separate terminals
+Run services in separate terminals:
 
 ```bash
 ./mvnw -pl routes-service spring-boot:run
@@ -98,16 +96,22 @@ docker compose up db -d
 ./mvnw -pl api-service spring-boot:run
 ```
 
-Ensure datasource and `ROUTES_BASE_URL` point to reachable services.
+Ensure `SPRING_DATASOURCE_*` and `ROUTES_BASE_URL` point to reachable services.
 
-## Environment Variables (Most Important)
+## Environment variables (most important)
 
-- `TOMTOM_API_KEY`: required for ingest data collection.
-- `TRAFFIC_MODE`: `point` or `tile`.
-- `TRAFFIC_TILE_ZOOM`: tile detail level (higher can mean more requests).
-- `TRAFFIC_TILE_CONCURRENCY`: parallel tile calls.
-- `TRAFFIC_TILE_ROUTE_BUFFER_METERS`: route proximity filter.
-- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`.
+- `TOMTOM_API_KEY`
+- `TRAFFIC_MODE` (`point` or `tile`)
+- `TRAFFIC_TILE_ZOOM`
+- `TRAFFIC_TILE_CONCURRENCY`
+- `TRAFFIC_TILE_ROUTE_BUFFER_METERS`
+- `TRAFFIC_RETENTION_*`
+- `TRAFFIC_OBS_*`
+- `API_SECURITY_ENABLED`
+- `API_SECURITY_KEYS`
+- `API_RATE_LIMIT_ENABLED`
+- `API_RATE_LIMIT_REQUESTS_PER_MINUTE`
+- `SPRING_DATASOURCE_*`
 
 See `.env.example` for defaults.
 
@@ -125,14 +129,15 @@ Run one module:
 ./mvnw -pl ingest-service test
 ```
 
-## Troubleshooting Quick Notes
+## Troubleshooting quick notes
 
+- `401 Unauthorized`: missing or incorrect `X-API-Key`.
 - No data in API: check `TOMTOM_API_KEY` and ingest logs.
-- `latest` returns `404`: corridor likely has no rows yet.
-- Services fail to connect: confirm ports and datasource URL values.
+- `latest` returns `404`: ingest has not produced first sample yet.
+- Service connectivity issues: verify ports, datasource URL, and `ROUTES_BASE_URL`.
 
-## IDE Notes
+## IDE notes
 
-- Open repo root as a Maven multi-module project.
+- Open repository root as a Maven multi-module project.
 - Use Java 21 SDK in IDE settings.
-- Enable annotation processing if your IDE needs it.
+- Enable annotation processing if your IDE requires it.

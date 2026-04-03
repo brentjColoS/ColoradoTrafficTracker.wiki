@@ -1,26 +1,45 @@
-﻿# Project Journey
+# Project Journey
 
 This page captures notable milestones and why each one mattered.
 
-## 2026-04-03
+## 2026-04-03 - Repository quality and documentation overhaul
 
-### Documentation and project presentation overhaul
-
-- Reworked README into a complete project narrative.
-- Built technical wiki pages for architecture, API, local dev, and operations.
+- Reworked README into a full project narrative.
+- Built technical wiki pages for architecture, API, local development, and operations.
 - Added roadmap/changelog and contributor-facing templates.
 - Added CI workflow support for repeatable verification.
 
 ### Why this mattered
 
-The implementation already worked, but onboarding and storytelling were thin. This milestone made the project easier for hiring managers and engineers to evaluate quickly.
+Implementation quality is hard to evaluate without strong documentation. This milestone made the project easier for hiring managers and engineers to evaluate quickly.
+
+## 2026-04-03 - Platform hardening milestones
+
+- Added historical and corridor-list read APIs.
+- Added data governance foundation (migrations, retention, incident normalization).
+- Added observability baseline (metrics, correlation context, health indicators).
+- Added productization baseline (API key auth, throttling, caching, cloud profile).
+
+### Why this mattered
+
+This moved the project from "works locally" to "operationally explainable and externally consumable."
+
+## 2026-04-03 - Stretch goals delivered
+
+- Added anomaly detection endpoint.
+- Added congestion forecasting endpoint.
+- Added browser dashboard for live and historical traffic visibility.
+
+### Why this mattered
+
+These additions made the project easier to demo and helped connect backend infrastructure work to user-facing outcomes.
 
 ## Earlier implementation highlights
 
 ### Multi-service decomposition
 
 - Split responsibilities across `routes-service`, `ingest-service`, and `api-service`.
-- Kept module boundaries explicit through the Maven parent project.
+- Kept module boundaries explicit in the Maven parent project.
 
 ### Polling and persistence foundation
 
@@ -30,12 +49,8 @@ The implementation already worked, but onboarding and storytelling were thin. Th
 ### External API integration hardening
 
 - Added retry/backoff and timeout behavior for upstream calls.
-- Added tile-based ingest mode with quota-aware adaptive controls.
-
-### Read API baseline
-
-- Exposed latest-corridor snapshot endpoint for client use.
+- Added tile-based ingest mode with quota-aware controls.
 
 ## Next focus
 
-See [Roadmap](Roadmap) for near-term milestones and stretch goals.
+See [Roadmap](Roadmap) for upcoming backlog priorities.

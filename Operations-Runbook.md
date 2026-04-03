@@ -1,20 +1,22 @@
-﻿# Operations Runbook
+# Operations Runbook
 
-## Operational Objective
+## Operational objective
 
-Keep ingestion healthy, maintain API responsiveness, and avoid external quota exhaustion.
+Keep ingestion healthy, API latency predictable, and external quota usage controlled.
 
 In plain terms:
-- Keep data flowing, avoid noisy failures, and avoid burning external API limits.
+- keep data flowing,
+- avoid repeated upstream failures,
+- recover quickly when polling drifts.
 
-## Service Inventory
+## Service inventory
 
-- `routes-service` (`:8081`): corridor metadata provider.
-- `ingest-service` (`:8082`): scheduled polling and persistence.
-- `api-service` (`:8080`): read/query API.
-- `db` (`:5432`): persistent storage.
+- `routes-service` (`:8081`): corridor metadata provider
+- `ingest-service` (`:8082`): scheduled polling + persistence
+- `api-service` (`:8080`): query API + dashboard host
+- `db` (`:5432`): Postgres/Timescale storage
 
-## Standard Startup
+## Standard startup
 
 ```bash
 docker compose up --build -d
@@ -26,20 +28,29 @@ Check status:
 docker compose ps
 ```
 
-## Health Checks
+## Core health checks
 
 ```bash
 curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
-curl "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl "http://localhost:8082/actuator/health"
+curl "http://localhost:8082/actuator/metrics"
+```
+
+Dashboard check:
+
+```text
+http://localhost:8080/dashboard/
 ```
 
 Quick interpretation:
-- corridors endpoint should return route list,
-- health should return `ok`,
-- latest should return a sample once ingest has completed polling.
+- `routes/corridors` returns route list,
+- `api/traffic/health` returns `ok`,
+- `latest` returns data after ingest polls,
+- ingest actuator health includes ingestion gap and quota pressure indicators.
 
-## Log Inspection
+## Log inspection
 
 ```bash
 docker compose logs ingest-service --tail=200
@@ -48,12 +59,13 @@ docker compose logs routes-service --tail=200
 ```
 
 Watch for:
-- missing `TOMTOM_API_KEY`
+- missing/invalid `TOMTOM_API_KEY`
 - repeated timeout/retry loops
-- zero-corridor responses
-- database connectivity errors
+- zero-corridor responses from `routes-service`
+- DB connection failures
+- repeated `401` or `429` responses on `api-service`
 
-## Ingestion Modes
+## Ingestion modes
 
 ### Point mode
 
@@ -61,7 +73,7 @@ Watch for:
 TRAFFIC_MODE=point
 ```
 
-Use when you want simpler, lower-cost polling.
+Use for lower upstream request cost.
 
 ### Tile mode
 
@@ -72,11 +84,11 @@ TRAFFIC_TILE_CONCURRENCY=4
 TRAFFIC_TILE_ROUTE_BUFFER_METERS=500
 ```
 
-Use when you want richer coverage and can manage request budget more carefully.
+Use for richer coverage with closer quota monitoring.
 
-## Common Incidents and Response
+## Common incidents and response
 
-### Incident: No rows in `traffic_sample`
+### Incident: no rows in `traffic_sample`
 
 Checks:
 - confirm `TOMTOM_API_KEY` is valid,
@@ -86,17 +98,31 @@ Checks:
 ### Incident: `latest` returns `404`
 
 Checks:
-- corridor name matches configured keys (`I25`, `I70`, ...),
-- ingest has completed at least one successful cycle.
+- verify corridor name (for example `I25`, `I70`),
+- verify ingest has completed at least one successful poll cycle.
 
-### Incident: High upstream request volume
+### Incident: `401 Unauthorized` on query API
+
+Checks:
+- confirm `X-API-Key` header is present,
+- confirm key exists in `API_SECURITY_KEYS`.
+
+### Incident: frequent `429 Too Many Requests`
+
+Actions:
+- reduce client poll frequency,
+- increase `API_RATE_LIMIT_REQUESTS_PER_MINUTE` if operationally justified,
+- keep dashboard/manual checks from auto-refresh loops.
+
+### Incident: upstream quota pressure
 
 Actions:
 - lower tile zoom,
 - increase `traffic.pollSeconds`,
-- switch temporarily to point mode.
+- reduce tile concurrency,
+- switch to point mode if needed.
 
-## Data Operations
+## Data operations
 
 Inspect recent samples:
 
@@ -104,7 +130,13 @@ Inspect recent samples:
 docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, polled_at, avg_current_speed from traffic_sample order by polled_at desc limit 20;"
 ```
 
-## Backup and Restore (Local/Dev)
+Inspect normalized incidents:
+
+```bash
+docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, polled_at, road_number, delay_seconds from traffic_incident order by polled_at desc limit 20;"
+```
+
+## Backup and restore (local/dev)
 
 Backup:
 
@@ -118,20 +150,20 @@ Restore:
 cat backup.sql | docker exec -i traffic-db psql -U traffic -d traffic
 ```
 
-## Deployment Checklist
+## Deployment checklist
 
-Before promoting any release:
+Before promoting a release:
 
-- verify CI is green,
-- verify `docker compose up --build` works,
-- verify `latest` endpoint returns data,
-- verify no secrets are committed,
-- update changelog/wiki notes.
+- CI is green
+- `docker compose up --build` succeeds
+- health checks and protected API checks pass
+- secrets are not committed
+- README/wiki/changelog are updated
 
-## Triage Order (When Unsure)
+## Triage order (when unsure)
 
 1. Check container health (`docker compose ps`).
-2. Check `routes-service` and `api-service` endpoints.
-3. Check ingest logs for upstream/API key issues.
-4. Check database connectivity.
+2. Check `routes-service` and `api-service` health endpoints.
+3. Check ingest actuator health + logs.
+4. Check DB connectivity.
 5. Re-test `latest` after one poll interval.

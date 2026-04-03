@@ -1,23 +1,31 @@
-﻿# FAQ
+# FAQ
 
-This page answers the questions most people ask first when they land on this project.
+This page answers common first-pass questions about the project.
 
 ## Why split this into three services?
 
 To keep responsibilities clear:
 - `routes-service` provides corridor definitions,
 - `ingest-service` handles polling and persistence,
-- `api-service` handles read/query access.
+- `api-service` handles read/query access and dashboard hosting.
 
-This separation makes debugging and future changes easier.
+This separation reduces coupling and makes troubleshooting faster.
 
-## Why store incidents as JSON text?
+## Why is `incidentsJson` still present if incidents are normalized?
 
-For MVP speed and flexibility while upstream incident payloads are still evolving. A normalized schema is planned as the project matures.
+`incidentsJson` is kept for compatibility and quick raw-context review, while normalized incidents now live in `traffic_incident` for cleaner relational querying.
 
 ## Is this production-ready?
 
-It is production-style and deployment-friendly, but still a portfolio MVP. Planned work includes migrations, richer tests, auth, and deeper observability.
+It is production-style and operationally disciplined, but still a portfolio project. Core platform capabilities are implemented; future work focuses on deeper cloud deployment patterns, stronger automated coverage, and expanded analytics.
+
+## Why does the API require `X-API-Key`?
+
+Protected `api-service` routes use API key auth to model baseline external-service posture and least-privilege access.
+
+## Why is the dashboard public if APIs are protected?
+
+The dashboard page itself is static and public for convenience, but data calls from the dashboard still require a valid API key entered in-page.
 
 ## How often does ingest run?
 
@@ -28,8 +36,9 @@ Default interval is every 60 seconds (`traffic.pollSeconds`).
 Use Docker Compose with `.env` configured, then hit:
 - `GET /routes/corridors`
 - `GET /api/traffic/health`
-- `GET /api/traffic/latest?corridor=I25`
+- `GET /api/traffic/latest?corridor=I25` with `X-API-Key`
+- `GET /dashboard/` in your browser
 
 ## Why does `latest` sometimes return `404` right after startup?
 
-Usually this means ingest has not completed its first successful poll cycle yet. Wait one interval and try again.
+Usually ingest has not completed its first successful poll cycle yet. Wait one interval and retry.
