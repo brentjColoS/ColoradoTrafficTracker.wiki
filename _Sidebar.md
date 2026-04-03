@@ -1,4 +1,5 @@
 ﻿- [Home](Home)
+- [About Me](About-Me)
 - [Architecture](Architecture)
 - [API Reference](API-Reference)
 - [Local Development](Local-Development)
