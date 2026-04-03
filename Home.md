@@ -18,23 +18,11 @@ The goal is to demonstrate real engineering practices: service boundaries, resil
 
 ## Here's Me
 
-Use this section as your quick personal intro block. Replace placeholders below with your own details.
+![Profile Photo](images/profile.jpg)
 
-### Photo Placeholder
+I’m a software engineer who likes building practical, reliable software that teams can maintain and trust. I enjoy taking projects from rough concept to working product across backend services, APIs, and technical documentation.
 
-Add your image to this wiki repo (for example: `images/profile.jpg`) and update the markdown below:
-
-```markdown
-![Your Name](images/profile.jpg)
-```
-
-### Personal Intro Placeholder
-
-Paste your short intro here:
-
-```markdown
-Hi, I'm <Your Name>. I'm a software engineer focused on ...
-```
+Colorado Traffic Tracker has taken longer than I first planned because I’ve had to balance development with everyday life responsibilities, but I keep coming back to it because I genuinely enjoy the work and the learning process.
 
 ## Start Here
 

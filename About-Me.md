@@ -1,45 +1,27 @@
 ﻿# About Me
 
-This page is intentionally a template so you can personalize it quickly.
-
 ## Profile Image
 
-Add your image file to the wiki repo (example path: `images/profile.jpg`) and keep or update this line:
+![Profile Photo](images/profile.jpg)
 
-```markdown
-![Your Name](images/profile.jpg)
-```
+## Personal Introduction
 
-![Your Name](images/profile.jpg)
+I’m a software engineer who likes building things that are useful, reliable, and easy for teams to maintain long-term. I enjoy taking projects from rough concept to working product, including requirements, API design, backend implementation, and documentation.
 
-## Personal Intro
+Colorado Traffic Tracker has taken longer than I originally hoped, mostly because I’ve had to balance development with everyday life responsibilities. Even with that challenge, I keep returning to the project because I genuinely enjoy solving the technical problems it presents. The project is still in progress, and that reflects how I approach engineering: steady iteration, long-term ownership, and commitment to shipping quality software.
 
-Write a concise intro here:
+I’m especially interested in building systems that connect clean architecture with real operational use: resilient integrations, maintainable code, and documentation that helps other developers move quickly. More broadly, I’m motivated by solving practical business problems, collaborating across teams, and delivering software that works reliably in production.
 
-```markdown
-I'm <Your Name>, and I built Colorado Traffic Tracker to demonstrate ...
-```
+## Background Notes
 
-## Background
+You can expand this section with your own details:
 
-Add your story, experience, and interests:
-
-- Education:
-- Professional focus:
-- Favorite stack/tools:
-- Problem domains you enjoy:
-
-## What I Learned From This Project
-
-Add 3-5 practical lessons from building this system:
-
-1. 
-2. 
-3. 
+- Education and training
+- Professional experience highlights
+- Technologies and domains you enjoy most
+- The kinds of teams and products you want to build
 
 ## Contact / Links
-
-Add relevant links:
 
 - GitHub:
 - LinkedIn:
