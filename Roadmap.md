@@ -11,6 +11,7 @@ This roadmap tracks what is done and what is next as the project moves from a st
   - observability and health indicators,
   - API security, throttling, and caching,
   - anomaly detection, forecasting, and a browser dashboard.
+  - expanded testing baseline: unit/regression coverage gates plus mutation testing in CI.
 
 ## Completed milestones
 

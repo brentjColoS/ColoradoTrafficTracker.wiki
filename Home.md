@@ -2,7 +2,7 @@
 
 > A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
 
-[Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
+[Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Testing Strategy](Testing-Strategy) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
 
 ## Why This Project
 
@@ -32,6 +32,7 @@ I’m using this project as a practical long-term build to strengthen the areas 
 - [Architecture](Architecture)
 - [API Reference](API-Reference)
 - [Local Development](Local-Development)
+- [Testing Strategy](Testing-Strategy)
 - [Operations Runbook](Operations-Runbook)
 - [Project Journey](Project-Journey)
 - [Roadmap](Roadmap)

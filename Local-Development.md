@@ -120,13 +120,26 @@ See `.env.example` for defaults.
 Run all tests:
 
 ```bash
-./mvnw test
+./mvnw clean verify
 ```
 
 Run one module:
 
 ```bash
 ./mvnw -pl ingest-service test
+```
+
+Run mutation tests:
+
+```bash
+./mvnw -Pmutation -pl routes-service,ingest-service,api-service -am test
+```
+
+PowerShell:
+
+```powershell
+.\mvnw.cmd clean verify
+.\mvnw.cmd -Pmutation -pl routes-service,ingest-service,api-service -am test
 ```
 
 ## Troubleshooting quick notes

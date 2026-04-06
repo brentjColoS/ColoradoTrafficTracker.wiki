@@ -3,6 +3,7 @@
 - [Architecture](Architecture)
 - [API Reference](API-Reference)
 - [Local Development](Local-Development)
+- [Testing Strategy](Testing-Strategy)
 - [Operations Runbook](Operations-Runbook)
 - [Project Journey](Project-Journey)
 - [Roadmap](Roadmap)

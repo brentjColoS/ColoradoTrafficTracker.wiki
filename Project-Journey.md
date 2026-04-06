@@ -2,6 +2,17 @@
 
 This page captures notable milestones and why each one mattered.
 
+## 2026-04-05 - Testing hardening and quality gates
+
+- Added expanded unit and regression tests across `api-service`, `ingest-service`, and `routes-service`.
+- Added JaCoCo coverage checks into Maven `verify`.
+- Added PIT mutation testing profile and CI mutation job with report artifacts.
+- Added dedicated wiki documentation for testing strategy and command workflows.
+
+### Why this mattered
+
+This moved testing from "best effort" to enforced quality gates with measurable confidence signals.
+
 ## 2026-04-03 - Repository quality and documentation overhaul
 
 - Reworked README into a full project narrative.
