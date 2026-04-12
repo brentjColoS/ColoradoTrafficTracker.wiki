@@ -63,6 +63,26 @@ This launches:
 - `ingest-service` on `8082`
 - `api-service` on `8080`
 
+By default, ingest now runs in `tile` mode at zoom `10` with quota guardrails tuned for roughly `35k-40k` TomTom tile requests per day. Compose also loads the ingest key directly from `.env`, which helps avoid stale shell-exported `TOMTOM_API_KEY` values overriding the file you just configured.
+
+## 3a) Browser-safe local HTTPS mode
+
+Some browsers auto-upgrade `localhost` traffic to HTTPS. When you want a browser-safe local setup, bootstrap the local certificate and start the optional proxy profile:
+
+```bash
+./scripts/setup-local-https.sh
+docker compose --profile https up --build
+```
+
+Browser-safe local URLs:
+
+```text
+https://localhost/dashboard/
+https://localhost/api/traffic/health
+https://localhost/routes/corridors
+https://localhost/ingest/actuator/health
+```
+
 ## 4) Verify readiness
 
 ```bash
@@ -79,6 +99,8 @@ http://localhost:8080/dashboard/
 ```
 
 If `latest` returns `404`, wait one poll cycle and retry.
+If `latest` returns a fresh sample with `null` speed fields, check `http://localhost:8082/actuator/health` before changing ingest settings. A `DEGRADED` `ingestionGap` status usually means the poller is running but the newest upstream response did not contain usable speed data.
+`/api/traffic/anomalies` and `/api/traffic/forecast` can also return `200` with a `note` field until enough history exists to compute a baseline or forecast.
 
 ## 5) Run services individually (optional)
 
@@ -105,6 +127,9 @@ Ensure `SPRING_DATASOURCE_*` and `ROUTES_BASE_URL` point to reachable services.
 - `TRAFFIC_TILE_ZOOM`
 - `TRAFFIC_TILE_CONCURRENCY`
 - `TRAFFIC_TILE_ROUTE_BUFFER_METERS`
+- `TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS`
+- `TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS`
+- `TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS`
 - `TRAFFIC_RETENTION_*`
 - `TRAFFIC_OBS_*`
 - `API_SECURITY_ENABLED`
@@ -147,6 +172,7 @@ PowerShell:
 - `401 Unauthorized`: missing or incorrect `X-API-Key`.
 - No data in API: check `TOMTOM_API_KEY` and ingest logs.
 - `latest` returns `404`: ingest has not produced first sample yet.
+- `latest` returns `null` speed fields: inspect ingest actuator health for a `DEGRADED` `ingestionGap` reason before changing tile/point settings.
 - Service connectivity issues: verify ports, datasource URL, and `ROUTES_BASE_URL`.
 
 ## IDE notes

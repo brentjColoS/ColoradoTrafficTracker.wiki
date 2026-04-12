@@ -22,6 +22,13 @@ In plain terms:
 docker compose up --build -d
 ```
 
+Optional browser-safe HTTPS startup:
+
+```bash
+./scripts/setup-local-https.sh
+docker compose --profile https up --build -d
+```
+
 Check status:
 
 ```bash
@@ -42,6 +49,12 @@ Dashboard check:
 
 ```text
 http://localhost:8080/dashboard/
+```
+
+Browser-safe local HTTPS dashboard:
+
+```text
+https://localhost/dashboard/
 ```
 
 Quick interpretation:
@@ -82,9 +95,12 @@ TRAFFIC_MODE=tile
 TRAFFIC_TILE_ZOOM=10
 TRAFFIC_TILE_CONCURRENCY=4
 TRAFFIC_TILE_ROUTE_BUFFER_METERS=500
+TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS=35000
+TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS=38000
+TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS=40000
 ```
 
-Use for richer coverage with closer quota monitoring.
+This is the default local mode. It targets roughly `35k-40k` tile requests per day while keeping route-following coverage close to one sample point per mile.
 
 ## Common incidents and response
 
@@ -100,6 +116,13 @@ Checks:
 Checks:
 - verify corridor name (for example `I25`, `I70`),
 - verify ingest has completed at least one successful poll cycle.
+
+### Incident: `latest` returns fresh rows with `null` speed fields
+
+Checks:
+- inspect `http://localhost:8082/actuator/health`,
+- look for `ingestionGap=DEGRADED` with `Latest sample contains no usable speed data`,
+- confirm the issue is upstream/live-data quality before tuning tile parameters.
 
 ### Incident: `401 Unauthorized` on query API
 

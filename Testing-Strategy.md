@@ -2,6 +2,8 @@
 
 This project uses a layered testing strategy so regressions are caught early and quality checks are objective.
 
+Today, the automated baseline is strongest in unit/regression coverage plus focused Spring integration tests. Dedicated end-to-end Failsafe-style API flows are still a next-step area rather than a current strength.
+
 ## Strategy at a glance
 
 | Layer | Goal | Current examples |

@@ -58,6 +58,10 @@ Status codes:
 - `404 Not Found` when that corridor has no saved sample yet
 - `401 Unauthorized` when API key is missing/invalid
 
+Notes:
+- A `200 OK` sample can still contain `null` speed fields when the newest poll completed without usable speed data.
+- In that case, check `http://localhost:8082/actuator/health` for `ingestionGap` details before assuming the local runtime is broken.
+
 ### GET `/api/traffic/history?corridor={name}&windowMinutes=180&limit=120`
 
 Returns recent sample history for a corridor.
@@ -96,6 +100,9 @@ Status codes:
 - `400 Bad Request` for invalid parameters
 - `401 Unauthorized`
 
+Notes:
+- When there are not enough baseline samples yet, the endpoint returns `200 OK` with an empty anomaly list and a `note` field that explains why.
+
 ### GET `/api/traffic/forecast?corridor={name}&horizonMinutes=60&windowMinutes=720&stepMinutes=15`
 
 Generates short-horizon speed projections using a local linear trend model.
@@ -108,6 +115,9 @@ Status codes:
 - `200 OK`
 - `400 Bad Request` for invalid ranges
 - `401 Unauthorized`
+
+Notes:
+- When there are not enough non-null source samples yet, the endpoint returns `200 OK` with an empty prediction list and a `note` field that explains why.
 
 ### GET `/api/traffic/health`
 
