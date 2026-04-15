@@ -41,6 +41,8 @@ docker compose ps
 curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
 curl "http://localhost:8082/actuator/health"
 curl "http://localhost:8082/actuator/metrics"
 ```
@@ -61,7 +63,7 @@ Quick interpretation:
 - `routes/corridors` returns route list,
 - `api/traffic/health` returns `ok`,
 - `latest` returns data after ingest polls,
-- ingest actuator health includes ingestion gap and quota pressure indicators.
+- ingest actuator health includes ingestion gap, quota pressure, and timeseries optimization indicators.
 
 ## Log inspection
 
@@ -124,6 +126,13 @@ Checks:
 - look for `ingestionGap=DEGRADED` with `Latest sample contains no usable speed data`,
 - confirm the issue is upstream/live-data quality before tuning tile parameters.
 
+### Incident: `timeseriesOptimization=DEGRADED`
+
+Checks:
+- inspect ingest logs for skipped hypertable, compression, or continuous aggregate statements,
+- confirm the service still started and normal polling continues,
+- treat this as a capabilities/optimization gap unless a feature specifically depends on Timescale behavior.
+
 ### Incident: `401 Unauthorized` on query API
 
 Checks:
@@ -157,6 +166,18 @@ Inspect normalized incidents:
 
 ```bash
 docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, polled_at, road_number, delay_seconds from traffic_incident order by polled_at desc limit 20;"
+```
+
+Inspect archive-inclusive sample history:
+
+```bash
+docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, polled_at, is_archived, avg_current_speed from traffic_sample_all order by polled_at desc limit 20;"
+```
+
+Inspect hotspot rollups:
+
+```bash
+docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, travel_direction, mile_marker_band, incident_count from traffic_incident_hotspot order by incident_count desc limit 20;"
 ```
 
 ## Backup and restore (local/dev)

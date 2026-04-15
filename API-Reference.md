@@ -23,8 +23,8 @@ X-API-Key: your_key_here
 Public endpoints:
 - `GET /api/traffic/health`
 - `GET /dashboard/`
-- `GET /actuator/health`
-- `GET /actuator/info`
+- `GET /actuator/health` and `GET /actuator/info` on `api-service`
+- `GET /actuator/health` and `GET /actuator/metrics` on `ingest-service`
 
 In plain terms:
 - If you forget `X-API-Key`, protected endpoints will return `401 Unauthorized`.
@@ -87,6 +87,35 @@ Status codes:
 - `200 OK`
 - `401 Unauthorized`
 
+### GET `/api/traffic/map/corridors`
+
+Returns corridor features as a GeoJSON-style feature collection.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
+```
+
+Notes:
+- Each feature includes corridor metadata plus the latest stored sample fields when available.
+- Corridor geometry falls back to bbox-derived lines when richer geometry has not been configured yet.
+
+### GET `/api/traffic/map/incidents?corridor={name?}&windowMinutes=180&limit=250`
+
+Returns recent incidents as a GeoJSON-style feature collection.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/incidents?corridor=I25&windowMinutes=180&limit=250"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+Notes:
+- `corridor` is optional; omit it to fetch incidents across all tracked corridors.
+- Incident properties are designed to be human-friendly and map-friendly at the same time: corridor, travel direction, nearest mile marker, and `locationLabel`.
+
 ### GET `/api/traffic/anomalies?corridor={name}&windowMinutes=180&baselineMinutes=1440&zThreshold=2.0`
 
 Runs baseline z-score anomaly detection for recent low-speed events.
@@ -119,6 +148,57 @@ Status codes:
 Notes:
 - When there are not enough non-null source samples yet, the endpoint returns `200 OK` with an empty prediction list and a `note` field that explains why.
 
+### GET `/api/traffic/analytics/corridors?windowHours=168`
+
+Returns corridor summary rollups over the requested history window.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+Notes:
+- The response is backed by the hourly rollup view, not only the live `traffic_sample` table.
+- Summary fields include bucket count, sample count, average speed, minimum speed, and total incidents.
+
+### GET `/api/traffic/analytics/trends?corridor={name}&windowHours=168&limit=168`
+
+Returns chronological corridor trend buckets for the requested window.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/trends?corridor=I25&windowHours=168&limit=168"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+Notes:
+- Buckets are returned in UTC-backed timestamps.
+- Trend fields include average speed, freeflow speed, confidence, percentile speeds, total incidents, and archived sample count.
+
+### GET `/api/traffic/analytics/hotspots?corridor={name?}&windowHours=168&limit=20`
+
+Returns incident hotspots grouped by corridor, direction, and nearest mile-marker band.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/hotspots?corridor=I25&windowHours=168&limit=20"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+Notes:
+- `corridor` is optional.
+- Hotspot labels follow the same human-reference pattern used elsewhere: corridor + direction + nearest mile marker.
+
 ### GET `/api/traffic/health`
 
 Simple liveness endpoint.
@@ -148,7 +228,13 @@ Actuator is enabled for operational checks. Common examples:
 ```bash
 curl "http://localhost:8082/actuator/health"
 curl "http://localhost:8082/actuator/metrics"
+curl "http://localhost:8080/actuator/health"
+curl "http://localhost:8080/actuator/info"
 ```
+
+Health interpretation notes:
+- `ingestionGap=DEGRADED` usually means the newest sample is fresh but lacked usable speed data.
+- `timeseriesOptimization=DEGRADED` means Timescale-specific optimizations were attempted but some steps were skipped; this is informative rather than a startup failure.
 
 ## Error handling conventions
 

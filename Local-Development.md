@@ -89,6 +89,8 @@ https://localhost/ingest/actuator/health
 curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
 curl "http://localhost:8082/actuator/health"
 ```
 
@@ -132,6 +134,7 @@ Ensure `SPRING_DATASOURCE_*` and `ROUTES_BASE_URL` point to reachable services.
 - `TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS`
 - `TRAFFIC_RETENTION_*`
 - `TRAFFIC_OBS_*`
+- `TRAFFIC_TIMESERIES_*`
 - `API_SECURITY_ENABLED`
 - `API_SECURITY_KEYS`
 - `API_RATE_LIMIT_ENABLED`
@@ -173,6 +176,7 @@ PowerShell:
 - No data in API: check `TOMTOM_API_KEY` and ingest logs.
 - `latest` returns `404`: ingest has not produced first sample yet.
 - `latest` returns `null` speed fields: inspect ingest actuator health for a `DEGRADED` `ingestionGap` reason before changing tile/point settings.
+- `timeseriesOptimization` is `DEGRADED`: Timescale-specific optimization steps were skipped; this is usually non-fatal in local dev unless you were explicitly testing Timescale features.
 - Service connectivity issues: verify ports, datasource URL, and `ROUTES_BASE_URL`.
 
 ## IDE notes

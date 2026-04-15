@@ -7,7 +7,9 @@ This roadmap tracks what is done and what is next as the project moves from a st
 - Core platform and stretch goals are complete:
   - ingest pipeline with point/tile modes,
   - read APIs (`latest`, `history`, `corridors`),
-  - data governance foundation (Flyway, retention, incident normalization),
+  - data governance foundation (Flyway, retention, incident normalization, archive-inclusive history),
+  - map-ready corridor and incident surfaces,
+  - analytics views and endpoints for corridor rollups, trends, and hotspots,
   - observability and health indicators,
   - API security, throttling, and caching,
   - anomaly detection, forecasting, and a browser dashboard.
@@ -26,28 +28,40 @@ This roadmap tracks what is done and what is next as the project moves from a st
 - Added Flyway migrations in services.
 - Added retention/archival cleanup strategy.
 - Normalized incidents into dedicated relational rows.
+- Added shared views that unify live and archived history.
 
-### Milestone 3: Observability
+### Milestone 3: Spatial and analyst usability
+
+- Added corridor reference metadata and geometry fields.
+- Added incident direction, nearest mile marker, and location labels.
+- Added GeoJSON-style map endpoints for corridors and incidents.
+
+### Milestone 4: Observability
 
 - Added poll-cycle and per-corridor metrics.
 - Added correlation-aware logging context.
-- Added health indicators for ingestion gap and tile quota pressure.
+- Added health indicators for ingestion gap, tile quota pressure, and Timescale optimization status.
 
-### Milestone 4: Productization
+### Milestone 5: Productization
 
 - Added API key auth and role-based endpoint security.
 - Added per-minute throttling.
 - Added response caching and cloud profile.
 
+### Milestone 6: Analytics and dashboard
+
+- Added corridor summary, trend, and hotspot analytics endpoints.
+- Added browser dashboard for live/historical view.
+
 ### Stretch goals
 
 - Added corridor anomaly detection endpoint.
 - Added congestion forecasting endpoint.
-- Added browser dashboard for live/historical view.
 
 ## Next-up backlog
 
 - Add deployment manifests for cloud runtime targets (for example container app or Kubernetes variants).
+- Add roadway-aligned corridor geometry and stronger mile-marker coverage.
 - Add richer test coverage for dashboard and end-to-end API flows.
 - Add SLO-style operational targets and alert wiring guidance.
-- Add stronger historical analytics (corridor comparison and time-of-day trends).
+- Add deeper comparative analytics and visualization layers on top of the current rollups.

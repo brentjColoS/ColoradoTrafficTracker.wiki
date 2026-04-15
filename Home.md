@@ -14,7 +14,8 @@ Colorado traffic systems generate a lot of data, but turning that into reliable,
 |---|---|
 | Multi-service design | Clear boundaries across route configuration, ingestion, and query APIs |
 | Backend reliability | Retry logic, timeout handling, and defensive integration patterns |
-| Data pipeline thinking | Polling, normalization, and persisted snapshots for analysis |
+| Data pipeline thinking | Polling, normalization, archive-inclusive history, and persisted snapshots for analysis |
+| Spatial and analyst usability | GeoJSON map responses plus corridor, direction, and mile-marker references for incidents |
 | Delivery quality | Documentation, runbooks, and CI workflow for maintainability |
 
 ## Builder Snapshot
