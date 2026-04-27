@@ -25,11 +25,15 @@ Protected `api-service` routes use API key auth to model baseline external-servi
 
 ## Why is the dashboard public if APIs are protected?
 
-The dashboard page itself is static and public for convenience, but data calls from the dashboard still require a valid API key entered in-page.
+In the default local Compose setup, the dashboard page and `/dashboard-api/**` are public because `DASHBOARD_PUBLIC_DATA_ENABLED=true`. That keeps browser testing simple. The protected `/api/**` surface still requires `X-API-Key`, and you can disable public dashboard data if you want the dashboard to sit behind your own proxy/auth arrangement.
 
 ## How often does ingest run?
 
-Default interval is every 60 seconds (`traffic.pollSeconds`).
+Default interval is every 60 seconds (`traffic.pollSeconds`) in tile mode at zoom `11`, with a checked-in `45k/day` tile budget cap.
+
+## Why are there speed-zone history endpoints if there is already corridor history?
+
+Because corridor averages can look smooth even when one posted-speed section is changing. The zone history endpoints preserve those per-zone snapshots so the dashboard and analysis tools can tell the difference between calm traffic and hidden localized slowdowns.
 
 ## What is the easiest local run path?
 

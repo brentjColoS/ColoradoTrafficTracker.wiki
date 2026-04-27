@@ -41,8 +41,10 @@ docker compose ps
 curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/zones/history?corridor=I25&windowMinutes=120&limit=240"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
+curl "http://localhost:8080/dashboard-api/system/provider-status"
 curl "http://localhost:8082/actuator/health"
 curl "http://localhost:8082/actuator/metrics"
 ```
@@ -63,6 +65,8 @@ Quick interpretation:
 - `routes/corridors` returns route list,
 - `api/traffic/health` returns `ok`,
 - `latest` returns data after ingest polls,
+- `zones/history` shows whether posted-speed sections are moving even when the corridor average is smooth,
+- `dashboard-api/system/provider-status` exposes the latest provider guard state,
 - ingest actuator health includes ingestion gap, quota pressure, and timeseries optimization indicators.
 
 ## Log inspection
@@ -94,15 +98,15 @@ Use for lower upstream request cost.
 
 ```env
 TRAFFIC_MODE=tile
-TRAFFIC_TILE_ZOOM=10
+TRAFFIC_TILE_ZOOM=11
 TRAFFIC_TILE_CONCURRENCY=4
 TRAFFIC_TILE_ROUTE_BUFFER_METERS=500
-TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS=35000
-TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS=38000
-TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS=40000
+TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS=45000
+TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS=45000
+TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS=45000
 ```
 
-This is the default local mode. It targets roughly `35k-40k` tile requests per day while keeping route-following coverage close to one sample point per mile.
+This is the default local mode on `main`. It targets roughly `43.2k` tile requests per day while keeping route-following coverage close to one sample point every half mile.
 
 ## Common incidents and response
 
@@ -152,7 +156,7 @@ Actions:
 - lower tile zoom,
 - increase `traffic.pollSeconds`,
 - reduce tile concurrency,
-- switch to point mode if needed.
+- switch to point mode only when that upstream endpoint has healthy quota and you explicitly want that path.
 
 ## Data operations
 
@@ -201,6 +205,7 @@ Before promoting a release:
 - CI is green
 - `docker compose up --build` succeeds
 - health checks and protected API checks pass
+- wiki staging pages in `.wiki_tmp/` and tracked README docs are aligned
 - secrets are not committed
 - README/wiki/changelog are updated
 

@@ -12,7 +12,8 @@ This roadmap tracks what is done and what is next as the project moves from a st
   - analytics views and endpoints for corridor rollups, trends, and hotspots,
   - observability and health indicators,
   - API security, throttling, and caching,
-  - anomaly detection, forecasting, and a browser dashboard.
+  - anomaly detection, forecasting, and a browser dashboard,
+  - speed-zone history and stagnation-aware dashboard summaries.
   - expanded testing baseline: unit/regression coverage gates plus mutation testing in CI.
 
 ## Completed milestones
@@ -52,6 +53,8 @@ This roadmap tracks what is done and what is next as the project moves from a st
 
 - Added corridor summary, trend, and hotspot analytics endpoints.
 - Added browser dashboard for live/historical view.
+- Added mode-aware stagnation assessment and provider-status surface for dashboard operations.
+- Added speed-zone history persistence and query endpoints.
 
 ### Stretch goals
 
@@ -65,3 +68,4 @@ This roadmap tracks what is done and what is next as the project moves from a st
 - Add richer test coverage for dashboard and end-to-end API flows.
 - Add SLO-style operational targets and alert wiring guidance.
 - Add deeper comparative analytics and visualization layers on top of the current rollups.
+- Fine-tune semantic speed-state diagnostics before promoting them to a stronger first-class signal.

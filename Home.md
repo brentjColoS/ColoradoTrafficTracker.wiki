@@ -1,6 +1,6 @@
 ﻿# Colorado Traffic Tracker
 
-> A production-style backend project that transforms live traffic signals into clear, corridor-level insights.
+> A production-style backend project that transforms live traffic signals into clear, corridor-level and speed-zone insights.
 
 [Architecture](Architecture) · [API Reference](API-Reference) · [Local Development](Local-Development) · [Testing Strategy](Testing-Strategy) · [Operations Runbook](Operations-Runbook) · [About Me](About-Me)
 
@@ -14,9 +14,15 @@ Colorado traffic systems generate a lot of data, but turning that into reliable,
 |---|---|
 | Multi-service design | Clear boundaries across route configuration, ingestion, and query APIs |
 | Backend reliability | Retry logic, timeout handling, and defensive integration patterns |
-| Data pipeline thinking | Polling, normalization, archive-inclusive history, and persisted snapshots for analysis |
+| Data pipeline thinking | Polling, normalization, archive-inclusive history, speed-zone history, and persisted snapshots for analysis |
 | Spatial and analyst usability | GeoJSON map responses plus corridor, direction, and mile-marker references for incidents |
-| Delivery quality | Documentation, runbooks, and CI workflow for maintainability |
+| Delivery quality | Documentation, runbooks, CI workflow, and mode-aware stagnation assessment for maintainability |
+
+## Current local runtime standard
+
+- `tile` mode is the default local/main path.
+- The checked-in Compose defaults run at `z11`, `60s` polling, and a `45k/day` tile budget cap.
+- The local dashboard uses `/dashboard-api/**`, which is public by default in Compose when `DASHBOARD_PUBLIC_DATA_ENABLED=true`.
 
 ## Builder Snapshot
 

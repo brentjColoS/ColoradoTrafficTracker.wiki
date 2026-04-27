@@ -63,7 +63,7 @@ This launches:
 - `ingest-service` on `8082`
 - `api-service` on `8080`
 
-By default, ingest now runs in `tile` mode at zoom `10` with quota guardrails tuned for roughly `35k-40k` TomTom tile requests per day. Compose also loads the ingest key directly from `.env`, which helps avoid stale shell-exported `TOMTOM_API_KEY` values overriding the file you just configured.
+By default, ingest now runs in `tile` mode at zoom `11` with quota guardrails tuned for about `43.2k` TomTom tile requests per day under a `45k/day` cap. Compose also loads the ingest key directly from `.env`, which helps avoid stale shell-exported `TOMTOM_API_KEY` values overriding the file you just configured. The local dashboard uses public `/dashboard-api/**` reads by default because `DASHBOARD_PUBLIC_DATA_ENABLED=true` in the checked-in local setup.
 
 ## 3a) Browser-safe local HTTPS mode
 
@@ -89,8 +89,10 @@ https://localhost/ingest/actuator/health
 curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/zones/history?corridor=I25&windowMinutes=120&limit=240"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
+curl "http://localhost:8080/dashboard-api/system/provider-status"
 curl "http://localhost:8082/actuator/health"
 ```
 
@@ -99,6 +101,8 @@ Dashboard:
 ```text
 http://localhost:8080/dashboard/
 ```
+
+No browser-entered API key is required in the default local Compose setup because the dashboard reads from `/dashboard-api/**`.
 
 If `latest` returns `404`, wait one poll cycle and retry.
 If `latest` returns a fresh sample with `null` speed fields, check `http://localhost:8082/actuator/health` before changing ingest settings. A `DEGRADED` `ingestionGap` status usually means the poller is running but the newest upstream response did not contain usable speed data.

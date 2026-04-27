@@ -23,6 +23,7 @@ X-API-Key: your_key_here
 Public endpoints:
 - `GET /api/traffic/health`
 - `GET /dashboard/`
+- `GET /dashboard-api/**` when `DASHBOARD_PUBLIC_DATA_ENABLED=true` (this is the default local Compose setting)
 - `GET /actuator/health` and `GET /actuator/info` on `api-service`
 - `GET /actuator/health` and `GET /actuator/metrics` on `ingest-service`
 
@@ -74,6 +75,23 @@ Status codes:
 - `200 OK`
 - `400 Bad Request` for invalid ranges
 - `401 Unauthorized`
+
+### GET `/api/traffic/zones/history?corridor={name}&windowMinutes=180&limit=240`
+
+Returns recent speed-zone history for a corridor.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/zones/history?corridor=I25&windowMinutes=120&limit=240"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+Notes:
+- Each item is a posted-speed corridor zone sample derived from the same persisted poll as the corridor headline sample.
+- Use this when the corridor average looks smooth but you want to see whether individual zones are moving.
 
 ### GET `/api/traffic/corridors`
 
@@ -210,13 +228,49 @@ curl "http://localhost:8080/api/traffic/health"
 Status codes:
 - `200 OK`
 
+### GET `/api/traffic/summary?corridor={name}&windowHours=168&recentIncidentWindowMinutes=720&preferUsable=true`
+
+Returns the dashboard summary model for one corridor.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/summary?corridor=I70&windowHours=168&recentIncidentWindowMinutes=180&preferUsable=true"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request`
+- `401 Unauthorized`
+
+Notes:
+- Includes provider status, latest sample, corridor summary, stagnation assessment, top hotspot, and dashboard notes.
+- This is the same data shape used by `/dashboard-api/traffic/summary`.
+
 ### GET `/dashboard/`
 
-Serves a browser dashboard that calls protected APIs using an API key entered in-page.
+Serves a browser dashboard over your local traffic data.
 
 ```text
 http://localhost:8080/dashboard/
 ```
+
+Notes:
+- In the default local Compose setup, `/dashboard-api/**` is public, so the dashboard works without entering an API key in the page.
+- If you set `DASHBOARD_PUBLIC_DATA_ENABLED=false`, the page still loads but its data calls require the protected `/api/**` surface through your own tooling or proxy.
+
+### GET `/dashboard-api/system/provider-status`
+
+Returns the latest provider-guard status used by the dashboard.
+
+```bash
+curl "http://localhost:8080/dashboard-api/system/provider-status"
+```
+
+Status codes:
+- `200 OK`
+
+Notes:
+- Public only when `DASHBOARD_PUBLIC_DATA_ENABLED=true`.
+- Useful for quickly distinguishing stale provider state from a local UI issue.
 
 Status codes:
 - `200 OK`

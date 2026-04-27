@@ -7,7 +7,7 @@ Think of this system as a pipeline:
 1. `routes-service` defines what to watch.
 2. `ingest-service` polls upstream traffic data and writes normalized live plus archival history.
 3. `api-service` reads those snapshots, views, and reference tables to return stable query, map, and analytics responses.
-4. `/dashboard/` consumes those query endpoints for human-friendly visualization.
+4. `/dashboard/` consumes those query endpoints plus zone history and provider-status data for human-friendly visualization.
 
 ## System overview
 
@@ -40,13 +40,13 @@ Key behavior:
 - Scheduled poll (`traffic.pollSeconds`).
 - Fetches corridor list from `routes-service`.
 - Calls TomTom traffic and routing APIs.
-- Computes aggregate speed metrics, percentile summaries, and corridor-filtered incidents.
+- Computes aggregate speed metrics, percentile summaries, localized slowdown notes, per-zone summaries, and corridor-filtered incidents.
 - Enriches incident references with travel direction, nearest mile marker, labels, and centroid coordinates.
-- Persists live snapshots, normalized incidents, corridor metadata, and retention-driven archival history.
+- Persists live snapshots, normalized incidents, corridor metadata, speed-zone samples, and retention-driven archival history.
 
 Ingestion modes:
 - `point`: sample route points and aggregate values.
-- `tile`: read vector tiles for broader coverage with quota-aware behavior.
+- `tile`: read vector tiles for broader coverage with quota-aware behavior. This is the default path on `main`.
 
 Resilience patterns:
 - timeout and retry with backoff,
@@ -56,7 +56,7 @@ Resilience patterns:
 Observability patterns:
 - poll and corridor metrics,
 - correlation-friendly logging context,
-- health indicators for ingest gap, quota pressure, and Timescale optimization status.
+- health indicators for ingest gap, quota pressure, provider status, and Timescale optimization status.
 
 ### api-service
 
@@ -65,10 +65,11 @@ Responsibility:
 
 Key behavior:
 - Serves latest/history/corridors/anomalies/forecast traffic endpoints.
+- Serves speed-zone history and dashboard summary endpoints.
 - Serves GeoJSON-style map endpoints for corridors and incidents.
 - Serves analytics endpoints backed by hourly rollups and hotspot views.
 - Applies API key auth, per-minute rate limiting, and response caching.
-- Serves `/dashboard/` static UI for manual exploration.
+- Serves `/dashboard/` static UI for manual exploration and `/dashboard-api/**` when public dashboard data is enabled.
 
 ## Data model
 
@@ -88,6 +89,10 @@ Key behavior:
 - `p90_speed`
 - `incident_count`
 - `incidents_json`
+- `speed_state_signature`
+- `semantic_flow_signature`
+- `localized_slowdown`
+- `localized_slowdown_note`
 - `polled_at`
 - `ingested_at`
 
@@ -110,6 +115,25 @@ Stable corridor reference data used by ingest and map responses.
 - bbox and center point
 - optional corridor geometry
 - geometry source and geometry update timestamp
+
+### `traffic_speed_zone_sample`
+
+Per-poll summaries for posted-speed sections within each corridor.
+
+- `zone_key`
+- `zone_order`
+- `zone_label`
+- `start_mile_marker`
+- `end_mile_marker`
+- `posted_speed_mph`
+- `avg_current_speed`
+- `min_current_speed`
+- `p10_speed`
+- `p50_speed`
+- `p90_speed`
+- `speed_sample_count`
+- `speed_state_signature`
+- `polled_at`
 
 ### Historical and analytics views
 
@@ -142,6 +166,7 @@ Primary runtime knobs are env-driven:
 - `TRAFFIC_TILE_ZOOM`
 - `TRAFFIC_TILE_CONCURRENCY`
 - `TRAFFIC_TILE_ROUTE_BUFFER_METERS`
+- `TRAFFIC_POLL_SECONDS`
 - `TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS`
 - `TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS`
 - `TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS`
@@ -150,10 +175,12 @@ Primary runtime knobs are env-driven:
 - `TRAFFIC_TIMESERIES_*`
 - `API_SECURITY_*`
 - `API_RATE_LIMIT_*`
+- `DASHBOARD_PUBLIC_DATA_ENABLED`
 - `SPRING_DATASOURCE_*`
 - `ROUTES_BASE_URL`
 
 Defaults are documented in `.env.example`.
+Current checked-in local defaults are `tile` mode, `60s` polling, `z11`, and `45k/day` tile guardrails.
 
 ## Deployment model
 
@@ -172,7 +199,8 @@ Ports:
 - Newest live samples can be fresh but still have `null` speed metrics when upstream data is incomplete.
 - Timescale-specific optimizations are opportunistic: health now reports a degraded status when hypertables, compression, or continuous aggregates are skipped.
 - Forecasting and anomaly detection are intentionally lightweight first models.
-- Dashboard is intentionally simple and API-key driven for portfolio clarity.
+- Dashboard is intentionally simple, with public local `/dashboard-api/**` access enabled by default in Compose for easy browser use.
+- Semantic signatures are persisted for observability, but zone history and localized slowdown notes are the more reliable user-facing signals today.
 
 ## Next directions
 
