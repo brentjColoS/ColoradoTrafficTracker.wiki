@@ -90,8 +90,11 @@ curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/zones/history?corridor=I25&windowMinutes=120&limit=240"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/summary?corridor=I25&preferUsable=true"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/mile-marker-coverage?windowHours=168"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/system/provider-status"
 curl "http://localhost:8080/dashboard-api/system/provider-status"
 curl "http://localhost:8082/actuator/health"
 ```
@@ -136,6 +139,9 @@ Ensure `SPRING_DATASOURCE_*` and `ROUTES_BASE_URL` point to reachable services.
 - `TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS`
 - `TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS`
 - `TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS`
+- `TRAFFIC_HTTP_CONNECT_TIMEOUT_SECONDS`
+- `TRAFFIC_HTTP_RESPONSE_TIMEOUT_SECONDS`
+- `TRAFFIC_MILE_MARKER_CALIBRATION_*`
 - `TRAFFIC_RETENTION_*`
 - `TRAFFIC_OBS_*`
 - `TRAFFIC_TIMESERIES_*`
@@ -143,9 +149,38 @@ Ensure `SPRING_DATASOURCE_*` and `ROUTES_BASE_URL` point to reachable services.
 - `API_SECURITY_KEYS`
 - `API_RATE_LIMIT_ENABLED`
 - `API_RATE_LIMIT_REQUESTS_PER_MINUTE`
+- `API_RATE_LIMIT_TRUST_FORWARDED_FOR`
+- `DASHBOARD_PUBLIC_DATA_ENABLED`
 - `SPRING_DATASOURCE_*`
 
 See `.env.example` for defaults.
+
+## Long local runs
+
+For repeated local health checks, start the watchdog after Compose is up:
+
+```bash
+./scripts/compose-health-watchdog.sh start .env
+./scripts/compose-health-watchdog.sh status
+./scripts/compose-health-watchdog.sh stop
+```
+
+After laptop sleep, Wi-Fi loss, or a Docker hiccup, the recovery drill gives you a bounded status/repair/snapshot workflow:
+
+```bash
+./scripts/local-recovery-drill.sh status .env
+./scripts/local-recovery-drill.sh repair .env
+./scripts/local-recovery-drill.sh snapshot .env
+```
+
+For overnight validation, copy the conservative template and use the soak runner:
+
+```bash
+cp overnight-test.env.example overnight-test.env
+./scripts/overnight-test.sh start overnight-test.env
+./scripts/overnight-test.sh report
+./scripts/overnight-test.sh stop --down
+```
 
 ## Testing
 

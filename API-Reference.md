@@ -45,7 +45,7 @@ Status codes:
 
 ## api-service
 
-### GET `/api/traffic/latest?corridor={name}`
+### GET `/api/traffic/latest?corridor={name}&preferUsable=false`
 
 Returns the newest persisted sample for one corridor.
 
@@ -62,8 +62,9 @@ Status codes:
 Notes:
 - A `200 OK` sample can still contain `null` speed fields when the newest poll completed without usable speed data.
 - In that case, check `http://localhost:8082/actuator/health` for `ingestionGap` details before assuming the local runtime is broken.
+- Set `preferUsable=true` when a caller prefers the newest non-null speed sample, with fallback to the absolute latest sample if no usable one exists.
 
-### GET `/api/traffic/history?corridor={name}&windowMinutes=180&limit=120`
+### GET `/api/traffic/history?corridor={name}&windowMinutes=180&limit=120&preferUsable=false`
 
 Returns recent sample history for a corridor.
 
@@ -75,6 +76,9 @@ Status codes:
 - `200 OK`
 - `400 Bad Request` for invalid ranges
 - `401 Unauthorized`
+
+Notes:
+- Set `preferUsable=true` to filter the returned history window to samples with usable speed values.
 
 ### GET `/api/traffic/zones/history?corridor={name}&windowMinutes=180&limit=240`
 
@@ -166,7 +170,7 @@ Status codes:
 Notes:
 - When there are not enough non-null source samples yet, the endpoint returns `200 OK` with an empty prediction list and a `note` field that explains why.
 
-### GET `/api/traffic/analytics/corridors?windowHours=168`
+### GET `/api/traffic/analytics/corridors?windowHours=168&preferUsable=false`
 
 Returns corridor summary rollups over the requested history window.
 
@@ -182,8 +186,9 @@ Status codes:
 Notes:
 - The response is backed by the hourly rollup view, not only the live `traffic_sample` table.
 - Summary fields include bucket count, sample count, average speed, minimum speed, and total incidents.
+- Set `preferUsable=true` to summarize only rollup rows that have usable speed values.
 
-### GET `/api/traffic/analytics/trends?corridor={name}&windowHours=168&limit=168`
+### GET `/api/traffic/analytics/trends?corridor={name}&windowHours=168&limit=168&preferUsable=false`
 
 Returns chronological corridor trend buckets for the requested window.
 
@@ -199,6 +204,7 @@ Status codes:
 Notes:
 - Buckets are returned in UTC-backed timestamps.
 - Trend fields include average speed, freeflow speed, confidence, percentile speeds, total incidents, and archived sample count.
+- Set `preferUsable=true` to return only trend buckets with usable speed values.
 
 ### GET `/api/traffic/analytics/hotspots?corridor={name?}&windowHours=168&limit=20`
 
@@ -216,6 +222,23 @@ Status codes:
 Notes:
 - `corridor` is optional.
 - Hotspot labels follow the same human-reference pattern used elsewhere: corridor + direction + nearest mile marker.
+
+### GET `/api/traffic/analytics/mile-marker-coverage?windowHours=168`
+
+Returns corridor-by-corridor quality signals for incident mile-marker resolution.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/mile-marker-coverage?windowHours=168"
+```
+
+Status codes:
+- `200 OK`
+- `400 Bad Request` for invalid ranges
+- `401 Unauthorized`
+
+Notes:
+- The response includes configured start/end markers, anchor count, recent incident count, resolved/unresolved counts, high-confidence counts, method breakdowns, average distance-to-corridor, and a `qualityState`.
+- This endpoint is useful after route geometry or anchor changes because it shows whether incidents are resolving through anchors, range interpolation, direction-only fallback, or off-corridor classification.
 
 ### GET `/api/traffic/health`
 
@@ -273,8 +296,17 @@ Notes:
 - Public only when `DASHBOARD_PUBLIC_DATA_ENABLED=true`.
 - Useful for quickly distinguishing stale provider state from a local UI issue.
 
+### GET `/api/system/provider-status`
+
+Returns the same provider-guard status as the dashboard endpoint, but on the protected API surface.
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/system/provider-status"
+```
+
 Status codes:
 - `200 OK`
+- `401 Unauthorized`
 
 ## Actuator endpoints
 

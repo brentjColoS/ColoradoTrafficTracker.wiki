@@ -42,6 +42,7 @@ Key behavior:
 - Calls TomTom traffic and routing APIs.
 - Computes aggregate speed metrics, percentile summaries, localized slowdown notes, per-zone summaries, and corridor-filtered incidents.
 - Enriches incident references with travel direction, nearest mile marker, labels, and centroid coordinates.
+- Recalibrates recent incident mile-marker metadata on startup when configured, using route geometry and corridor anchors.
 - Persists live snapshots, normalized incidents, corridor metadata, speed-zone samples, and retention-driven archival history.
 
 Ingestion modes:
@@ -103,6 +104,9 @@ Normalized incident records linked to the parent sample for relational querying 
 
 - `travel_direction`
 - `closest_mile_marker`
+- `mile_marker_method`
+- `mile_marker_confidence`
+- `distance_to_corridor_meters`
 - `location_label`
 - `centroid_lat`
 - `centroid_lon`
@@ -115,6 +119,7 @@ Stable corridor reference data used by ingest and map responses.
 - road number and default directions
 - bbox and center point
 - optional corridor geometry
+- mile-marker anchors and configured snap distance
 - geometry source and geometry update timestamp
 
 ### `traffic_speed_zone_sample`
@@ -142,6 +147,7 @@ Per-poll summaries for posted-speed sections within each corridor.
 - `traffic_incident_all`: unions live and archived incident history
 - `traffic_corridor_hourly_rollup`: hourly corridor rollups for analytics
 - `traffic_incident_hotspot`: hotspot summaries grouped by corridor, direction, and mile-marker band
+- `mile-marker coverage API`: read-side assessment of incident resolution method, confidence, and off-corridor rates
 
 In plain terms:
 - `traffic_sample` is the live snapshot table with richer statistics.
@@ -187,6 +193,8 @@ Current checked-in local defaults are `tile` mode, `60s` polling, `z11`, and `45
 
 Default path:
 - `docker-compose.yml` starts DB + all services.
+- Optional browser-safe local HTTPS runs through the Compose `https` profile and local nginx proxy.
+- Cloud VPS deployment uses `.env.cloud.example`, Caddy, and the systemd unit in `deploy/systemd/`.
 
 Ports:
 - `api-service`: `8080`
@@ -205,7 +213,6 @@ Ports:
 
 ## Next directions
 
-- Add richer corridor geometry and true roadway-aligned mile marker coverage.
-- Add cloud deployment manifests and environment guides.
+- Improve roadway-aligned mile-marker coverage with richer anchors and validation data.
 - Add deeper end-to-end and UI test coverage.
 - Add SLO-oriented operational documentation.

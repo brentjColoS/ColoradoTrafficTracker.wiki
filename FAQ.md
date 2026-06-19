@@ -17,7 +17,7 @@ This separation reduces coupling and makes troubleshooting faster.
 
 ## Is this production-ready?
 
-It is production-style and operationally disciplined, but still a portfolio project. Core platform capabilities are implemented; future work focuses on deeper cloud deployment patterns, stronger automated coverage, and expanded analytics.
+It is production-style and operationally disciplined, but still a portfolio project. Core platform capabilities are implemented, including a single-host VPS deployment path; future work focuses on deeper cloud variants, stronger automated coverage, alerting guidance, and expanded analytics.
 
 ## Why does the API require `X-API-Key`?
 
@@ -34,6 +34,10 @@ Default interval is every 60 seconds (`traffic.pollSeconds`) in tile mode at zoo
 ## Why are there speed-zone history endpoints if there is already corridor history?
 
 Because corridor averages can look smooth even when one posted-speed section is changing. The zone history endpoints preserve those per-zone snapshots so the dashboard and analysis tools can tell the difference between calm traffic and hidden localized slowdowns.
+
+## What does the mile-marker coverage endpoint show?
+
+`GET /api/traffic/analytics/mile-marker-coverage` reports whether recent incident locations resolved to configured corridor mile markers, fell back to range interpolation, were direction-only, or landed off-corridor. It is a quick quality check after geometry or anchor changes.
 
 ## What is the easiest local run path?
 

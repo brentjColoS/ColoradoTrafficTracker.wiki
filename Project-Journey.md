@@ -2,6 +2,17 @@
 
 This page captures notable milestones and why each one mattered.
 
+## 2026-06-18 - Operations and location-quality hardening
+
+- Added browser-safe local HTTPS support, Compose health watchdog, local recovery drill, and overnight soak workflow.
+- Added a single-host VPS deployment guide with Caddy and systemd examples.
+- Added corridor mile-marker anchors, incident resolution metadata, startup calibration, and a coverage assessment API.
+- Added speed-zone history and dashboard summary refinements that prefer usable samples when appropriate.
+
+### Why this mattered
+
+This moved the project from a strong local demo toward something easier to run for long sessions, recover after common local failures, and inspect for location-data quality.
+
 ## 2026-04-05 - Testing hardening and quality gates
 
 - Added expanded unit and regression tests across `api-service`, `ingest-service`, and `routes-service`.

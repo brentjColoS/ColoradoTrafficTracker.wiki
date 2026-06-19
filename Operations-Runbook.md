@@ -42,8 +42,11 @@ curl "http://localhost:8081/routes/corridors"
 curl "http://localhost:8080/api/traffic/health"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/latest?corridor=I25"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/zones/history?corridor=I25&windowMinutes=120&limit=240"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/summary?corridor=I25&preferUsable=true"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/map/corridors"
 curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/corridors?windowHours=168"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/mile-marker-coverage?windowHours=168"
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/system/provider-status"
 curl "http://localhost:8080/dashboard-api/system/provider-status"
 curl "http://localhost:8082/actuator/health"
 curl "http://localhost:8082/actuator/metrics"
@@ -66,6 +69,8 @@ Quick interpretation:
 - `api/traffic/health` returns `ok`,
 - `latest` returns data after ingest polls,
 - `zones/history` shows whether posted-speed sections are moving even when the corridor average is smooth,
+- `summary` returns the dashboard read model for one corridor,
+- `analytics/mile-marker-coverage` shows whether incident mile markers are resolving through anchors, range interpolation, or fallback methods,
 - `dashboard-api/system/provider-status` exposes the latest provider guard state,
 - ingest actuator health includes ingestion gap, quota pressure, and timeseries optimization indicators.
 
@@ -182,6 +187,40 @@ Inspect hotspot rollups:
 
 ```bash
 docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, travel_direction, mile_marker_band, incident_count from traffic_incident_hotspot order by incident_count desc limit 20;"
+```
+
+Inspect mile-marker resolution quality:
+
+```bash
+curl -H "X-API-Key: dev-local-key" "http://localhost:8080/api/traffic/analytics/mile-marker-coverage?windowHours=168"
+docker exec -it traffic-db psql -U traffic -d traffic -c "select corridor, mile_marker_method, count(*) from traffic_incident_all group by corridor, mile_marker_method order by corridor, count(*) desc;"
+```
+
+## Local resilience helpers
+
+Watchdog:
+
+```bash
+./scripts/compose-health-watchdog.sh start .env
+./scripts/compose-health-watchdog.sh status
+./scripts/compose-health-watchdog.sh stop
+```
+
+Recovery drill:
+
+```bash
+./scripts/local-recovery-drill.sh status .env
+./scripts/local-recovery-drill.sh repair .env
+./scripts/local-recovery-drill.sh snapshot .env
+```
+
+Overnight soak:
+
+```bash
+cp overnight-test.env.example overnight-test.env
+./scripts/overnight-test.sh start overnight-test.env
+./scripts/overnight-test.sh report
+./scripts/overnight-test.sh stop --down
 ```
 
 ## Backup and restore (local/dev)
