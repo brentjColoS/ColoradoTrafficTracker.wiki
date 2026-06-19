@@ -12,6 +12,17 @@
 - `routes-service`: `http://localhost:8081`
 - `ingest-service`: `http://localhost:8082`
 
+## Public dashboard URL
+
+The hosted portfolio dashboard is available at:
+
+```text
+https://coloradotraffictracker.net/dashboard/
+```
+
+The public deployment exposes the dashboard and `/dashboard-api/**` read surface.
+Protected `/api/**` routes still require `X-API-Key`.
+
 ## Authentication model
 
 Most `api-service` endpoints require an API key header:

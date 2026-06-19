@@ -71,7 +71,7 @@ Key behavior:
 - Serves analytics endpoints backed by hourly rollups and hotspot views.
 - Applies API key auth, per-minute rate limiting, and response caching.
 - Serves `/dashboard/` static UI for manual exploration and `/dashboard-api/**` when public dashboard data is enabled.
-- The dashboard corridor road signs use pre-rendered same-canvas PNG assets with shared dimensions and sign bounds so the I-25 and I-70 sign presentation stays consistent across Chromium, Firefox, and Safari/WebKit.
+- The dashboard corridor road signs use same-canvas SVG assets with shared dimensions and sign bounds so the I-25 and I-70 sign presentation stays consistent across Chromium, Firefox, and Safari/WebKit.
 
 ## Data model
 
@@ -195,6 +195,7 @@ Default path:
 - `docker-compose.yml` starts DB + all services.
 - Optional browser-safe local HTTPS runs through the Compose `https` profile and local nginx proxy.
 - Cloud VPS deployment uses `.env.cloud.example`, Caddy, and the systemd unit in `deploy/systemd/`.
+- The public portfolio deployment runs this VPS shape at `https://coloradotraffictracker.net/dashboard/`, with GoDaddy DNS pointing at the Hetzner server and Caddy handling HTTPS/root redirect.
 
 Ports:
 - `api-service`: `8080`

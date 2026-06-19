@@ -16,6 +16,49 @@ In plain terms:
 - `api-service` (`:8080`): query API + dashboard host
 - `db` (`:5432`): Postgres/Timescale storage
 
+## Public hosted deployment
+
+Current public dashboard:
+
+```text
+https://coloradotraffictracker.net/dashboard/
+```
+
+How it is hosted:
+
+- Hetzner VPS running Ubuntu, Docker Compose, and the normal project services.
+- GoDaddy DNS `A` record points `coloradotraffictracker.net` at the server IPv4.
+- Caddy terminates HTTPS and redirects the root domain to `/dashboard/`.
+- Compose binds app/database ports behind the proxy instead of exposing them directly.
+- A `systemd` boot service keeps the stack running after restart.
+- A daily `systemd` timer can pull `origin/main` and rebuild the containers so the server follows the portfolio branch.
+
+Public checks:
+
+```bash
+curl -I https://coloradotraffictracker.net/dashboard/
+curl -I https://coloradotraffictracker.net/dashboard/dashboard.css
+curl -I https://coloradotraffictracker.net/dashboard/dashboard.js
+```
+
+Server-side deploy/reset to current `main`:
+
+```bash
+cd /opt/colorado-traffic-tracker
+git fetch origin main
+git checkout main
+git reset --hard origin/main
+APP_ENV_FILE=.env.cloud docker compose --env-file .env.cloud down
+APP_ENV_FILE=.env.cloud docker compose --env-file .env.cloud up -d --build --remove-orphans
+```
+
+Timer checks:
+
+```bash
+systemctl status colorado-traffic-tracker-auto-update.timer --no-pager
+journalctl -u colorado-traffic-tracker-auto-update.service -n 100 --no-pager
+```
+
 ## Standard startup
 
 ```bash
@@ -244,6 +287,7 @@ Before promoting a release:
 - CI is green
 - `docker compose up --build` succeeds
 - health checks and protected API checks pass
+- public dashboard checks pass at `https://coloradotraffictracker.net/dashboard/`
 - wiki staging pages in `.wiki_tmp/` and tracked README docs are aligned
 - secrets are not committed
 - README/wiki/changelog are updated

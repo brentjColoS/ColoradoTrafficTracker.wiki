@@ -2,6 +2,18 @@
 
 This page captures notable milestones and why each one mattered.
 
+## 2026-06-19 - Public hosted portfolio deployment
+
+- Pointed `coloradotraffictracker.net` at the Hetzner server through GoDaddy DNS.
+- Put Caddy in front of the Compose stack for HTTPS and a root-domain redirect to `/dashboard/`.
+- Kept app and database ports bound behind the proxy while exposing the dashboard publicly.
+- Added operational commands for manual server reset/rebuild and daily auto-update from `main`.
+- Verified the live dashboard, stylesheet, and JavaScript assets over HTTPS.
+
+### Why this mattered
+
+This turned the project from a local/demo-ready portfolio repository into something a reviewer can actually open in a browser. It also forced the deployment story to become real: DNS, TLS, boot startup, update workflow, public/private API boundaries, and server recovery all had to be understandable enough for me to operate them.
+
 ## 2026-06-18 - Operations and location-quality hardening
 
 - Added browser-safe local HTTPS support, Compose health watchdog, local recovery drill, and overnight soak workflow.

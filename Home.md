@@ -8,6 +8,14 @@
 
 Colorado traffic systems generate a lot of data, but turning that into reliable, usable outputs takes thoughtful engineering. This project shows how I approach backend work in practice: clear service boundaries, resilient integrations, practical observability, and maintainable documentation.
 
+## Public Deployment
+
+The project is now publicly hosted as a portfolio demo:
+
+[https://coloradotraffictracker.net/dashboard/](https://coloradotraffictracker.net/dashboard/)
+
+I deployed it without relying on my own computer by keeping the normal Docker Compose stack, moving it to a single Hetzner VPS, pointing the GoDaddy DNS record at that server, and putting Caddy in front for HTTPS. The public site exposes the dashboard and first-party dashboard read surface, while protected `/api/**` routes still model API-key access.
+
 ## What You'll Find
 
 | Area | What it demonstrates |
@@ -17,12 +25,14 @@ Colorado traffic systems generate a lot of data, but turning that into reliable,
 | Data pipeline thinking | Polling, normalization, archive-inclusive history, speed-zone history, and persisted snapshots for analysis |
 | Spatial and analyst usability | GeoJSON map responses plus corridor, direction, mile-marker references, and coverage checks for incidents |
 | Delivery quality | Documentation, runbooks, CI workflow, local recovery helpers, and mode-aware stagnation assessment for maintainability |
+| Public operations | Hetzner VPS hosting, GoDaddy DNS, Caddy HTTPS, boot startup, and daily update automation from `main` |
 
 ## Current local runtime standard
 
 - `tile` mode is the default local/main path.
 - The checked-in Compose defaults run at `z11`, `60s` polling, and a `45k/day` tile budget cap.
 - The local dashboard uses `/dashboard-api/**`, which is public by default in Compose when `DASHBOARD_PUBLIC_DATA_ENABLED=true`.
+- The public portfolio deployment is available at `https://coloradotraffictracker.net/dashboard/`.
 
 ## Builder Snapshot
 

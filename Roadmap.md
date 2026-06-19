@@ -15,7 +15,7 @@ This roadmap tracks what is done and what is next as the project moves from a st
   - anomaly detection, forecasting, and a browser dashboard,
   - speed-zone history and stagnation-aware dashboard summaries,
   - mile-marker anchors, calibration, and coverage assessment,
-  - browser-safe local HTTPS, health watchdog, recovery drill, overnight soak runner, and single-host VPS deployment guide,
+  - browser-safe local HTTPS, health watchdog, recovery drill, overnight soak runner, single-host VPS deployment guide, and public Hetzner/Caddy hosting at `coloradotraffictracker.net`,
   - expanded testing baseline: unit/regression coverage gates plus mutation testing in CI.
 
 ## Completed milestones
@@ -65,6 +65,8 @@ This roadmap tracks what is done and what is next as the project moves from a st
 - Added Compose health watchdog and local recovery drill scripts.
 - Added overnight soak runner and conservative overnight env template.
 - Added single-host VPS deployment guide with Caddy and systemd examples.
+- Brought up the public portfolio dashboard at `https://coloradotraffictracker.net/dashboard/`.
+- Added manual server reset/rebuild and daily auto-update workflow from `main`.
 
 ### Stretch goals
 
@@ -76,6 +78,6 @@ This roadmap tracks what is done and what is next as the project moves from a st
 - Add deployment manifests for cloud runtime targets (for example container app or Kubernetes variants).
 - Deepen roadway-aligned corridor geometry and mile-marker anchor coverage.
 - Add richer test coverage for dashboard and end-to-end API flows.
-- Add SLO-style operational targets and alert wiring guidance.
+- Add SLO-style operational targets, uptime checks, and alert wiring guidance for the public deployment.
 - Add deeper comparative analytics and visualization layers on top of the current rollups.
 - Fine-tune semantic speed-state diagnostics before promoting them to a stronger first-class signal.

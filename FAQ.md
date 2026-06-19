@@ -17,7 +17,15 @@ This separation reduces coupling and makes troubleshooting faster.
 
 ## Is this production-ready?
 
-It is production-style and operationally disciplined, but still a portfolio project. Core platform capabilities are implemented, including a single-host VPS deployment path; future work focuses on deeper cloud variants, stronger automated coverage, alerting guidance, and expanded analytics.
+It is production-style and operationally disciplined, but still a portfolio project. Core platform capabilities are implemented, including a public single-host VPS deployment; future work focuses on deeper cloud variants, stronger automated coverage, alerting guidance, and expanded analytics.
+
+## Can I view it online?
+
+Yes. The public dashboard is hosted here:
+
+[https://coloradotraffictracker.net/dashboard/](https://coloradotraffictracker.net/dashboard/)
+
+The hosted version runs on a Hetzner VPS with Docker Compose and Caddy. GoDaddy DNS points the domain at the server, Caddy handles HTTPS, and the root domain redirects to `/dashboard/`.
 
 ## Why does the API require `X-API-Key`?
 
@@ -25,7 +33,7 @@ Protected `api-service` routes use API key auth to model baseline external-servi
 
 ## Why is the dashboard public if APIs are protected?
 
-In the default local Compose setup, the dashboard page and `/dashboard-api/**` are public because `DASHBOARD_PUBLIC_DATA_ENABLED=true`. That keeps browser testing simple. The protected `/api/**` surface still requires `X-API-Key`, and you can disable public dashboard data if you want the dashboard to sit behind your own proxy/auth arrangement.
+In the default local Compose setup and current public deployment, the dashboard page and `/dashboard-api/**` are public because `DASHBOARD_PUBLIC_DATA_ENABLED=true`. That keeps browser testing and portfolio review simple. The protected `/api/**` surface still requires `X-API-Key`, and you can disable public dashboard data if you want the dashboard to sit behind your own proxy/auth arrangement.
 
 ## How often does ingest run?
 
