@@ -70,6 +70,7 @@ Key behavior:
 - Serves analytics endpoints backed by hourly rollups and hotspot views.
 - Applies API key auth, per-minute rate limiting, and response caching.
 - Serves `/dashboard/` static UI for manual exploration and `/dashboard-api/**` when public dashboard data is enabled.
+- The dashboard corridor road signs use pre-rendered same-canvas PNG assets with shared dimensions and sign bounds so the I-25 and I-70 sign presentation stays consistent across Chromium, Firefox, and Safari/WebKit.
 
 ## Data model
 

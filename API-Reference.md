@@ -256,6 +256,7 @@ http://localhost:8080/dashboard/
 Notes:
 - In the default local Compose setup, `/dashboard-api/**` is public, so the dashboard works without entering an API key in the page.
 - If you set `DASHBOARD_PUBLIC_DATA_ENABLED=false`, the page still loads but its data calls require the protected `/api/**` surface through your own tooling or proxy.
+- Corridor sign art is served as pre-rendered same-canvas dashboard assets so the I-25 and I-70 signs keep matching layout, shield alignment, rounded corners, and color-shift effects across browser rendering engines.
 
 ### GET `/dashboard-api/system/provider-status`
 
