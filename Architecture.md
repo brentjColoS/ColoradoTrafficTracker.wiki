@@ -1,219 +1,63 @@
-# Architecture
+![Colorado Traffic Tracker](https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/ctt-wordmark.svg)
 
-## Quick mental model (plain English)
+Collection, storage and presentation have separate responsibilities. The
+collector writes observations on a schedule. The API serves retained data, and
+the dashboard asks that API for the time window a visitor selects.
 
-Think of this system as a pipeline:
-
-1. `routes-service` defines what to watch.
-2. `ingest-service` polls upstream traffic data and writes normalized live plus archival history.
-3. `api-service` reads those snapshots, views, and reference tables to return stable query, map, and analytics responses.
-4. `/dashboard/` consumes those query endpoints plus zone history and provider-status data for human-friendly visualization.
-
-## System overview
-
-Colorado Traffic Tracker is a multi-module Java monorepo built as a production-style data platform:
-
-1. `routes-service` defines corridor boundaries.
-2. `ingest-service` polls external APIs on a schedule.
-3. `api-service` exposes stored snapshots through read endpoints.
-4. PostgreSQL/TimescaleDB stores corridor reference data, live snapshots, archived history, normalized incidents, and analytics views.
-
-Design intent: clear service boundaries so each module can be understood, tested, and operated independently.
+![TomTom and CDOT feed ingestion; corridor definitions constrain it; PostgreSQL retains live and archived observations; the API serves the dashboard.](https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/architecture.svg)
 
 ## Service boundaries
 
-### routes-service
+| Component | Owns |
+| --- | --- |
+| `routes-service` | Configured corridor bounds, road geometry and calibration anchors. |
+| `ingest-service` | Provider reads, validation, request budgets, incident identity and retained observations. |
+| PostgreSQL / TimescaleDB | Corridor samples, speed-zone history, durable incident events, map-cell read models and archives. |
+| `api-service` | Current and historical queries, derived comparisons and the public dashboard assets. |
+| Browser dashboard | Time selection, maps, charts, incident context and explanations of unavailable data. |
 
-Responsibility:
-- Source of truth for configured corridors.
+Opening the dashboard does not start a TomTom or CDOT poll. This boundary lets
+visitors explore retained history without increasing collection requests.
 
-Key behavior:
-- Serves static corridor list from config (`routes.corridors`).
-- Endpoint: `GET /routes/corridors`.
+## Decisions that matter to the data
 
-### ingest-service
+**Request accounting is durable.** The collector reserves full batches against
+separate account counters. Primary-first rollover preserves the selected flow
+resolution. Recovery probes count as requests too.
 
-Responsibility:
-- Ingestion, transformation, and persistence.
+**Retention preserves the read contract.** Older scalar samples move to archive
+tables and remain available through archive-inclusive views. Speed-zone rows
+are durable independently of the live parent table. Data missing before that
+change is recorded as a coverage boundary.
 
-Key behavior:
-- Scheduled poll (`traffic.pollSeconds`).
-- Fetches corridor list from `routes-service`.
-- Calls TomTom traffic and routing APIs.
-- Computes aggregate speed metrics, percentile summaries, localized slowdown notes, per-zone summaries, and corridor-filtered incidents.
-- Enriches incident references with travel direction, nearest mile marker, labels, and centroid coordinates.
-- Recalibrates recent incident mile-marker metadata on startup when configured, using route geometry and corridor anchors.
-- Persists live snapshots, normalized incidents, corridor metadata, speed-zone samples, and retention-driven archival history.
+**Incidents have their own identity.** Current incident maps and timelines use
+durable provider-event records and transitions. New speed samples retain scalar
+incident context; they do not duplicate the full incident payload on every poll.
+Older compatibility records remain available for historical reads.
 
-Ingestion modes:
-- `point`: sample route points and aggregate values.
-- `tile`: read vector tiles for broader coverage with quota-aware behavior. This is the default path on `main`.
+**Local maps are derived read models.** Current half-mile cells serve the latest
+map. Hourly cell history supports historical views. A half-mile drawing interval
+does not imply an independent sensor at every half mile or in both directions.
 
-Resilience patterns:
-- timeout and retry with backoff,
-- graceful fallback on upstream errors,
-- route geometry caching to reduce repeated work.
+## The read boundary
 
-Observability patterns:
-- poll and corridor metrics,
-- correlation-friendly logging context,
-- health indicators for ingest gap, quota pressure, provider status, and Timescale optimization status.
+The website uses the public, read-only `/dashboard-api/` surface. Protected
+`/api/` endpoints retain their API-key boundary. Request limits, caches and
+bounded historical queries sit on the API side; provider credentials stay in
+collection configuration. The optional map configuration has its own restricted
+browser-map key, which is separate from traffic-provider credentials.
 
-### api-service
+The [window-summary contract](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/dashboard-window-summaries.md)
+and [read-model notes](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/dashboard-read-models.md)
+explain how larger historical windows are assembled without changing stored
+observations.
 
-Responsibility:
-- Consumer-facing read API and dashboard host.
+## From source to a page
 
-Key behavior:
-- Serves latest/history/corridors/anomalies/forecast traffic endpoints.
-- Serves speed-zone history and dashboard summary endpoints.
-- Serves GeoJSON-style map endpoints for corridors and incidents.
-- Serves analytics endpoints backed by hourly rollups and hotspot views.
-- Applies API key auth, per-minute rate limiting, and response caching.
-- Serves `/dashboard/` static UI for manual exploration and `/dashboard-api/**` when public dashboard data is enabled.
-- The dashboard corridor road signs use same-canvas SVG assets with shared dimensions and sign bounds so the I-25 and I-70 sign presentation stays consistent across Chromium, Firefox, and Safari/WebKit.
+The [interactive System page](https://coloradotraffictracker.net/dashboard/system.html)
+walks through a reading's path. For implementation details, start with
+[ingestion](https://github.com/brentjColoS/ColoradoTrafficTracker/tree/main/ingest-service/src/main/java/com/example/ingest_service),
+[API reads](https://github.com/brentjColoS/ColoradoTrafficTracker/tree/main/api-service/src/main/java/com/example/api_service)
+or the [frontend ownership guide](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/frontend-maintainability.md).
 
-## Data model
-
-### `traffic_sample`
-
-- `id`
-- `corridor`
-- `avg_current_speed`
-- `avg_freeflow_speed`
-- `min_current_speed`
-- `confidence`
-- `source_mode`
-- `speed_sample_count`
-- `speed_stddev`
-- `p10_speed`
-- `p50_speed`
-- `p90_speed`
-- `incident_count`
-- `incidents_json`
-- `speed_state_signature`
-- `semantic_flow_signature`
-- `localized_slowdown`
-- `localized_slowdown_note`
-- `polled_at`
-- `ingested_at`
-
-### `traffic_incident`
-
-Normalized incident records linked to the parent sample for relational querying and retention workflows.
-
-- `travel_direction`
-- `closest_mile_marker`
-- `mile_marker_method`
-- `mile_marker_confidence`
-- `distance_to_corridor_meters`
-- `location_label`
-- `centroid_lat`
-- `centroid_lon`
-
-### `corridor_ref`
-
-Stable corridor reference data used by ingest and map responses.
-
-- corridor code and display name
-- road number and default directions
-- bbox and center point
-- optional corridor geometry
-- mile-marker anchors and configured snap distance
-- geometry source and geometry update timestamp
-
-### `traffic_speed_zone_sample`
-
-Per-poll summaries for posted-speed sections within each corridor.
-
-- `zone_key`
-- `zone_order`
-- `zone_label`
-- `start_mile_marker`
-- `end_mile_marker`
-- `posted_speed_mph`
-- `avg_current_speed`
-- `min_current_speed`
-- `p10_speed`
-- `p50_speed`
-- `p90_speed`
-- `speed_sample_count`
-- `speed_state_signature`
-- `polled_at`
-
-### Historical and analytics views
-
-- `traffic_sample_all`: unions live and archived sample history
-- `traffic_incident_all`: unions live and archived incident history
-- `traffic_corridor_hourly_rollup`: hourly corridor rollups for analytics
-- `traffic_incident_hotspot`: hotspot summaries grouped by corridor, direction, and mile-marker band
-- `mile-marker coverage API`: read-side assessment of incident resolution method, confidence, and off-corridor rates
-
-In plain terms:
-- `traffic_sample` is the live snapshot table with richer statistics.
-- `traffic_incident` stores incident details in queryable rows.
-- `traffic_*_all` views make live and archived history analyzable together.
-- `corridor_ref` plus incident mile-marker fields make the data easier to read and map.
-
-## Runtime topology
-
-```text
-TomTom APIs ---> ingest-service ---> PostgreSQL/TimescaleDB ---> api-service clients
-                   ^
-                   |
-             routes-service
-```
-
-## Configuration model
-
-Primary runtime knobs are env-driven:
-
-- `TOMTOM_API_KEY`
-- `TRAFFIC_MODE`
-- `TRAFFIC_TILE_ZOOM`
-- `TRAFFIC_TILE_CONCURRENCY`
-- `TRAFFIC_TILE_ROUTE_BUFFER_METERS`
-- `TRAFFIC_POLL_SECONDS`
-- `TRAFFIC_TILE_QUOTA_TARGET_DAILY_REQUESTS`
-- `TRAFFIC_TILE_QUOTA_ADAPTIVE_CAP_DAILY_REQUESTS`
-- `TRAFFIC_TILE_QUOTA_HARD_STOP_DAILY_REQUESTS`
-- `TRAFFIC_RETENTION_*`
-- `TRAFFIC_OBS_*`
-- `TRAFFIC_TIMESERIES_*`
-- `API_SECURITY_*`
-- `API_RATE_LIMIT_*`
-- `DASHBOARD_PUBLIC_DATA_ENABLED`
-- `SPRING_DATASOURCE_*`
-- `ROUTES_BASE_URL`
-
-Defaults are documented in `.env.example`.
-Current checked-in local defaults are `tile` mode, `60s` polling, `z11`, and `45k/day` tile guardrails.
-
-## Deployment model
-
-Default path:
-- `docker-compose.yml` starts DB + all services.
-- Optional browser-safe local HTTPS runs through the Compose `https` profile and local nginx proxy.
-- Cloud VPS deployment uses `.env.cloud.example`, Caddy, and the systemd unit in `deploy/systemd/`.
-- The public portfolio deployment runs this VPS shape at `https://coloradotraffictracker.net/dashboard/`, with GoDaddy DNS pointing at the Hetzner server and Caddy handling HTTPS/root redirect.
-
-Ports:
-- `api-service`: `8080`
-- `routes-service`: `8081`
-- `ingest-service`: `8082`
-- DB: `5432` (via `PGHOST_PORT`)
-
-## Current tradeoffs
-
-- Upstream API quality and quotas remain external constraints.
-- Newest live samples can be fresh but still have `null` speed metrics when upstream data is incomplete.
-- Timescale-specific optimizations are opportunistic: health now reports a degraded status when hypertables, compression, or continuous aggregates are skipped.
-- Forecasting and anomaly detection are intentionally lightweight first models.
-- Dashboard is intentionally simple, with public local `/dashboard-api/**` access enabled by default in Compose for easy browser use.
-- Semantic signatures are persisted for observability, but zone history and localized slowdown notes are the more reliable user-facing signals today.
-
-## Next directions
-
-- Improve roadway-aligned mile-marker coverage with richer anchors and validation data.
-- Add deeper end-to-end and UI test coverage.
-- Add SLO-oriented operational documentation.
+[← Project journey](Project-Journey) · [Data and interpretation →](FAQ)

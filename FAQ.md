@@ -1,60 +1,69 @@
-# FAQ
+![Colorado Traffic Tracker](https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/ctt-wordmark.svg)
 
-This page answers common first-pass questions about the project.
+This page explains the numbers and visual cues used in the dashboard and README.
+The [About the Data page](https://coloradotraffictracker.net/dashboard/data.html)
+shows the sources and monitored geometry alongside those explanations.
 
-## Why split this into three services?
+## What does a speed represent?
 
-To keep responsibilities clear:
-- `routes-service` provides corridor definitions,
-- `ingest-service` handles polling and persistence,
-- `api-service` handles read/query access and dashboard hosting.
+TomTom traffic-flow observations are combined into corridor and local summaries.
+The corridor average is an aggregate of those readings. It is not a measured
+end-to-end trip, and the combined-direction view does not establish independent
+measurements in each carriageway.
 
-This separation reduces coupling and makes troubleshooting faster.
+The selected tile source supplies observed speeds and road geometry. It does
+not populate the stored free-flow-speed or confidence fields. Their presence
+in an API shape is not evidence that those measurements are available.
 
-## Why is `incidentsJson` still present if incidents are normalized?
+## How should I read the calendar?
 
-`incidentsJson` is kept for compatibility and quick raw-context review, while normalized incidents now live in `traffic_incident` for cleaner relational querying.
+<picture>
+  <source media="(max-width: 600px)" srcset="https://coloradotraffictracker.net/readme/current/calendar-compact.svg">
+  <img src="https://coloradotraffictracker.net/readme/current/calendar.svg" alt="The past two months of lowest observed corridor-average speeds, with a relative rose-to-gold-to-green gradient for each corridor." width="960">
+</picture>
 
-## Is this production-ready?
+Each cell is the lowest valid `avgCurrentSpeed` observation for one completed
+America/Denver date. For example, it describes the lowest **corridor average**
+recorded that day, not the slowest individual road segment and not the minimum
+of an hourly average.
 
-It is production-style and operationally disciplined, but still a portfolio project. Core platform capabilities are implemented, including a public single-host VPS deployment; future work focuses on deeper cloud variants, stronger automated coverage, alerting guidance, and expanded analytics.
+Rose marks lower daily minima and green marks higher ones within that
+corridor's displayed 60 days. The mph range is printed below each grid. Colors
+are relative: the same shade on I-25 and I-70 need not mean the same speed.
+Empty cells preserve gaps or padding outside the selected dates. A collection
+gap can also mean the day's actual lowest speed was never observed.
 
-## Can I view it online?
+The calendar rolls forward once a day after Denver midnight. The map and
+journal are regenerated every 15 minutes; GitHub's image cache can delay what
+an open README displays.
 
-Yes. The public dashboard is hosted here:
+## How are travel times and the map bubbles calculated?
 
-[https://coloradotraffictracker.net/dashboard/](https://coloradotraffictracker.net/dashboard/)
+When complete combined-direction half-mile cells cover a corridor, the site
+adds each piece's distance divided by its observed speed and converts the total
+to minutes. The corridor average is the fallback if full cell coverage is
+unavailable. A zero-speed cell leaves an end-to-end estimate unavailable.
 
-The hosted version runs on a Hetzner VPS with Docker Compose and Caddy. GoDaddy DNS points the domain at the server, Caddy handles HTTPS, and the root domain redirects to `/dashboard/`.
+The map turns each estimated travel minute into one animation second. Its
+bubbles are illustrations, not tracked vehicle locations. The map background
+provides geographic context and is refreshed only when it needs maintenance.
 
-## Why does the API require `X-API-Key`?
+## What does the historical band show?
 
-Protected `api-service` routes use API key auth to model baseline external-service posture and least-privilege access.
+The baseline uses the preceding 13 completed weeks and matches the Denver
+weekday and hour. Profiles expose their source, counts and fallbacks where an
+exact weekday/hour has insufficient observations. The band shows variation in
+the reference history; it is not a forecast or a travel-time guarantee.
 
-## Why is the dashboard public if APIs are protected?
+## How far back can I compare?
 
-In the default local Compose setup and current public deployment, the dashboard page and `/dashboard-api/**` are public because `DASHBOARD_PUBLIC_DATA_ENABLED=true`. That keeps browser testing and portfolio review simple. The protected `/api/**` surface still requires `X-API-Key`, and you can disable public dashboard data if you want the dashboard to sit behind your own proxy/auth arrangement.
+Coverage differs by dataset. Scalar corridor samples, detailed speed zones,
+durable incident events and local map cells did not all start together. Current
+flow cells are replaced in place; their historical record is hourly.
 
-## How often does ingest run?
+I-70 expanded from MM 206–259 to MM 206–274. Earlier corridor averages still
+describe the shorter mountain stretch and were not rewritten. The
+[coverage reference](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/data-history-coverage.md)
+records these boundaries and the treatment of optional sign history.
 
-Default interval is every 60 seconds (`traffic.pollSeconds`) in tile mode at zoom `11`, with a checked-in `45k/day` tile budget cap.
-
-## Why are there speed-zone history endpoints if there is already corridor history?
-
-Because corridor averages can look smooth even when one posted-speed section is changing. The zone history endpoints preserve those per-zone snapshots so the dashboard and analysis tools can tell the difference between calm traffic and hidden localized slowdowns.
-
-## What does the mile-marker coverage endpoint show?
-
-`GET /api/traffic/analytics/mile-marker-coverage` reports whether recent incident locations resolved to configured corridor mile markers, fell back to range interpolation, were direction-only, or landed off-corridor. It is a quick quality check after geometry or anchor changes.
-
-## What is the easiest local run path?
-
-Use Docker Compose with `.env` configured, then hit:
-- `GET /routes/corridors`
-- `GET /api/traffic/health`
-- `GET /api/traffic/latest?corridor=I25` with `X-API-Key`
-- `GET /dashboard/` in your browser
-
-## Why does `latest` sometimes return `404` right after startup?
-
-Usually ingest has not completed its first successful poll cycle yet. Wait one interval and retry.
+[← Architecture](Architecture) · [Testing and verification →](Testing-Strategy)

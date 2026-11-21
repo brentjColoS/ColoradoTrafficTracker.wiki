@@ -1,90 +1,61 @@
-# Project Journey
+![Colorado Traffic Tracker](https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/ctt-wordmark.svg)
 
-This page captures notable milestones and why each one mattered.
+I snowboard at Keystone and live in Fort Collins. Leaving the mountain often
+meant choosing between a few more runs and a long evening on I-70. I wanted to
+look back at several afternoons and see whether leaving earlier usually helped.
 
-## 2026-06-19 - Public hosted portfolio deployment
+The [Why page](https://coloradotraffictracker.net/dashboard/why.html) tells that
+part of the story. This page follows the engineering work it led to.
 
-- Pointed `coloradotraffictracker.net` at the Hetzner server through GoDaddy DNS.
-- Put Caddy in front of the Compose stack for HTTPS and a root-domain redirect to `/dashboard/`.
-- Kept app and database ports bound behind the proxy while exposing the dashboard publicly.
-- Added operational commands for manual server reset/rebuild and daily auto-update from `main`.
-- Verified the live dashboard, stylesheet, and JavaScript assets over HTTPS.
+## Saving the readings
 
-### Why this mattered
+A current traffic map helped with the drive in front of me. Comparing last
+Sunday with the Sunday before required observations I had already saved.
+Collection became a service of its own, with a database behind it and a separate
+API for the dashboard. The collector keeps running when the page is closed.
 
-This turned the project from a local/demo-ready portfolio repository into something a reviewer can actually open in a browser. It also forced the deployment story to become real: DNS, TLS, boot startup, update workflow, public/private API boundaries, and server recovery all had to be understandable enough for me to operate them.
+As the dataset grew, I moved older corridor rows into archive tables while
+keeping the same historical read surface. Detailed speed-zone history also
+needed to survive its parent sample being archived. The
+[coverage reference](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/data-history-coverage.md)
+records where each dataset begins and which earlier details cannot be recovered.
 
-## 2026-06-18 - Operations and location-quality hardening
+## Making the request budget part of the design
 
-- Added browser-safe local HTTPS support, Compose health watchdog, local recovery drill, and overnight soak workflow.
-- Added a single-host VPS deployment guide with Caddy and systemd examples.
-- Added corridor mile-marker anchors, incident resolution metadata, startup calibration, and a coverage assessment API.
-- Added speed-zone history and dashboard summary refinements that prefer usable samples when appropriate.
+Continuous operation made the traffic provider's allowance a practical
+constraint. A schedule that looked modest over an afternoon could consume a
+monthly allowance much faster than expected.
 
-### Why this mattered
+I separated TomTom flow collection from CDOT roadway reports and added durable
+request accounting. Each TomTom account has its own allowance. The collector
+reserves a complete tile batch before sending it, uses the primary account
+first, and rolls to the secondary when the next batch will not fit.
 
-This moved the project from a strong local demo toward something easier to run for long sessions, recover after common local failures, and inspect for location-data quality.
+That work changed how I think about failure. A request failure can mean a
+temporary network problem, a provider-side limit or a condition requiring my
+attention. The guard records a reason and controls recovery instead of treating
+every failure as a reason to restart the application.
 
-## 2026-04-05 - Testing hardening and quality gates
+The [account manager](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/ingest-service/src/main/java/com/example/ingest_service/TomTomAccountQuotaManager.java)
+and [provider guard](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/ingest-service/src/main/java/com/example/ingest_service/TrafficProviderGuardService.java)
+show those decisions in code.
 
-- Added expanded unit and regression tests across `api-service`, `ingest-service`, and `routes-service`.
-- Added JaCoCo coverage checks into Maven `verify`.
-- Added PIT mutation testing profile and CI mutation job with report artifacts.
-- Added dedicated wiki documentation for testing strategy and command workflows.
+## Taking responsibility for the running site
 
-### Why this mattered
+Hosting the project brought release checks, monitoring and recovery into the
+work. A page could load correctly while the collector had missed hours of
+traffic. I began checking successful observation times, along with service
+readiness, provider state and historical continuity.
 
-This moved testing from "best effort" to enforced quality gates with measurable confidence signals.
+The verification grew with the product: Java tests for data behavior, browser
+tests for history and maps, and packaged-runtime checks for the API the browser
+actually receives. I also added off-site database backups and disposable restore
+checks so keeping the history meant more than keeping a container running.
 
-## 2026-04-03 - Repository quality and documentation overhaul
+## The question I still want to answer
 
-- Reworked README into a full project narrative.
-- Built technical wiki pages for architecture, API, local development, and operations.
-- Added roadmap/changelog and contributor-facing templates.
-- Added CI workflow support for repeatable verification.
+With a full winter in the archive, I want to compare the drive home on snowy
+weekends with clear ones. Do slowdowns form in the same places, and how often
+does staying for another run put us into the busiest part of the afternoon?
 
-### Why this mattered
-
-Implementation quality is hard to evaluate without strong documentation. This milestone made the project easier for hiring managers and engineers to evaluate quickly.
-
-## 2026-04-03 - Platform hardening milestones
-
-- Added historical and corridor-list read APIs.
-- Added data governance foundation (migrations, retention, incident normalization).
-- Added observability baseline (metrics, correlation context, health indicators).
-- Added productization baseline (API key auth, throttling, caching, cloud profile).
-
-### Why this mattered
-
-This moved the project from "works locally" to "operationally explainable and externally consumable."
-
-## 2026-04-03 - Stretch goals delivered
-
-- Added anomaly detection endpoint.
-- Added congestion forecasting endpoint.
-- Added browser dashboard for live and historical traffic visibility.
-
-### Why this mattered
-
-These additions made the project easier to demo and helped connect backend infrastructure work to user-facing outcomes.
-
-## Earlier implementation highlights
-
-### Multi-service decomposition
-
-- Split responsibilities across `routes-service`, `ingest-service`, and `api-service`.
-- Kept module boundaries explicit in the Maven parent project.
-
-### Polling and persistence foundation
-
-- Implemented scheduled polling in ingest service.
-- Added corridor-level aggregation and persistence in relational storage.
-
-### External API integration hardening
-
-- Added retry/backoff and timeout behavior for upstream calls.
-- Added tile-based ingest mode with quota-aware controls.
-
-## Next focus
-
-See [Roadmap](Roadmap) for upcoming backlog priorities.
+[Architecture →](Architecture)

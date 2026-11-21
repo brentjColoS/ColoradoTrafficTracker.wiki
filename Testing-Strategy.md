@@ -1,77 +1,52 @@
-# Testing Strategy
+![Colorado Traffic Tracker](https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/ctt-wordmark.svg)
 
-This project uses a layered testing strategy so regressions are caught early and quality checks are objective.
+The checks follow the failure modes the project has encountered: interrupted
+collection, incomplete provider data, archived observations, browser history
+navigation and differences between a fixture and the packaged application.
 
-Today, the automated baseline is strongest in unit/regression coverage plus focused Spring integration tests. Dedicated end-to-end Failsafe-style API flows are still a next-step area rather than a current strength.
+## What is checked
 
-## Strategy at a glance
+| Layer | Examples | What it establishes |
+| --- | --- | --- |
+| Java behavior and database tests | Request budgets, retained history, incident transitions, cache/security boundaries | Data behavior and service contracts under controlled conditions. |
+| Frontend regression tests | Chart calculations, source labels, timezones, map state and shared motion controls | Decisions that can be tested without a browser renderer. |
+| Playwright browser tests | History navigation, map lifecycle, incident filters, accessibility and mobile controls | Behavior in an actual browser against the selected test surface. |
+| Packaged API checks | Browser reads against the built application and database fixtures | That the packaged runtime supplies the contract its client expects. |
+| Operational tests | Monitoring reasons, backup checksums, recovery and delivery boundaries | How the scripts behave when a dependency fails or a publication is incomplete. |
 
-| Layer | Goal | Current examples |
-|---|---|---|
-| Unit tests | Validate isolated logic quickly | Filter behavior, property parsing, mapper correctness, geometry/math helpers |
-| Regression tests | Lock in behavior for known edge cases | Forecast stability and anomaly variance handling tests in `api-service` |
-| Spring context tests | Verify wiring/config still boots | `RoutesApplicationTest`, `IngestApplicationTests`, security/rate-limit integration tests |
-| Mutation testing | Measure test effectiveness, not just line execution | PIT profile across `routes-service`, `ingest-service`, and `api-service` |
+The [CI workflow](https://github.com/brentjColoS/ColoradoTrafficTracker/actions/workflows/ci.yml)
+is the place to inspect results for a specific revision. The
+[pipeline reference](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/ci-cd-pipeline.md)
+describes the jobs and retained reports.
 
-## Quality gates
+## Coverage and mutation checks
 
-### Coverage gate (JaCoCo)
+JaCoCo measures line and branch coverage. PIT mutation analysis changes selected
+Java behavior to check whether tests detect it. Their scopes and thresholds are
+defined in the Maven configuration, so this page does not maintain a competing
+set of numbers.
 
-- Enforced in `verify` phase.
-- Bundle minimums:
-  - Line coverage: `30%`
-  - Branch coverage: `15%`
+Passing those checks supports the behavior they exercise. It does not prove
+that an upstream provider is currently available or that a deployed server is
+running the tested commit. Release verification checks the actual artifact and
+current observations separately.
 
-These are baseline guardrails to prevent major coverage regressions while the suite continues to grow.
+## The README graphics have data checks too
 
-### Mutation gate (PIT)
+The publisher tests Denver midnight and both DST transitions, pagination at a
+full-page boundary, missing observations and the distinction between a corridor
+average and a segment minimum. Failed generation leaves the previous
+publication in place. Calendar values and their source record stay unchanged
+between daily updates.
 
-- Enabled with profile: `-Pmutation`
-- CI runs mutation testing for:
-  - `routes-service`
-  - `ingest-service`
-  - `api-service`
-- Mutation thresholds:
-  - `routes-service`: `70%`
-  - `ingest-service`: `35%` (currently scoped to heavily tested classes)
-  - `api-service`: `60%`
+## Inspect a useful starting point
 
-## Commands
+- [Provider accounting](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/ingest-service/src/main/java/com/example/ingest_service/TomTomAccountQuotaManager.java)
+- [Browser scenarios](https://github.com/brentjColoS/ColoradoTrafficTracker/tree/main/scripts/tests/browser/specs)
+- [Packaged-runtime harness](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/scripts/ci/browser_runtime.py)
+- [Publisher tests](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/operations/portfolio/test_portfolio.py)
 
-Run standard verification:
+The [browser-testing guide](https://github.com/brentjColoS/ColoradoTrafficTracker/blob/main/docs/browser-testing.md)
+contains the maintained commands and scope rules.
 
-```bash
-./mvnw clean verify
-```
-
-Run mutation testing:
-
-```bash
-./mvnw -Pmutation -pl routes-service,ingest-service,api-service -am test
-```
-
-PowerShell:
-
-```powershell
-.\mvnw.cmd clean verify
-.\mvnw.cmd -Pmutation -pl routes-service,ingest-service,api-service -am test
-```
-
-## PR quality workflow
-
-For larger changes, use small PR slices:
-
-1. `test/foundation-*` for new tests and safety gates.
-2. `test/mutation-*` for PIT scope/threshold updates.
-3. `docs/testing-*` for README/wiki updates.
-
-Before opening each PR:
-
-1. Run local verification (`clean verify`).
-2. Capture what changed and why.
-3. Add a short self-review:
-   - What could regress?
-   - What is still weak?
-   - What should be tested next?
-
-This keeps code quality decisions explicit and review-friendly.
+[← Data and interpretation](FAQ) · [Operations and reliability →](Operations-Runbook)

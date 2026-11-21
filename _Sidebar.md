@@ -1,10 +1,24 @@
-﻿- [Home](Home)
-- [About Me](About-Me)
+<img src="https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/ctt-mark.svg" alt="CTT" width="56">
+
+**Start here**
+
+- [Wiki home](Home)
+- [Project journey](Project-Journey)
+
+**The engineering**
+
 - [Architecture](Architecture)
-- [API Reference](API-Reference)
-- [Local Development](Local-Development)
-- [Testing Strategy](Testing-Strategy)
-- [Operations Runbook](Operations-Runbook)
-- [Project Journey](Project-Journey)
-- [Roadmap](Roadmap)
-- [FAQ](FAQ)
+- [Data and interpretation](FAQ)
+- [Testing and verification](Testing-Strategy)
+- [Operations and reliability](Operations-Runbook)
+
+**Reference**
+
+- [API notes](API-Reference)
+- [Maintainer setup](Local-Development)
+
+**The project**
+
+- [About Brent](About-Me)
+- [What's next](Roadmap)
+- [Open the dashboard ↗](https://coloradotraffictracker.net/dashboard/)

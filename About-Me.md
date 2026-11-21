@@ -1,29 +1,20 @@
-﻿# About Me
+![Colorado Traffic Tracker](https://raw.githubusercontent.com/brentjColoS/ColoradoTrafficTracker/main/docs/assets/ctt-wordmark.svg)
 
-<p align="center">
-  <img src="images/profile.jpg" alt="Profile photo" width="260" />
-</p>
+I'm Brent Jackson. I earned a BS in Computer Science from Colorado State
+University in December 2025. I enjoy backend work and taking an application
+through the practical steps needed to keep it running.
 
-## Personal Introduction
+Colorado Traffic Tracker started with a question from my snowboarding trips.
+It gave me a reason to work on service boundaries, relational data, external
+APIs, browser behavior, automated checks and deployment in one project. I also
+have experience in operations leadership, which influences how I think about
+maintaining something after it is delivered.
 
-I’m a software engineer who likes building things that are useful, reliable, and maintainable. I enjoy taking projects from concept to working product, especially on backend services, APIs, testing, and documentation.
+The [project journey](Project-Journey) describes how that work developed. The
+[source](https://github.com/brentjColoS/ColoradoTrafficTracker) and
+[running dashboard](https://coloradotraffictracker.net/dashboard/) show where
+it stands today.
 
-Colorado Traffic Tracker has taken longer than I originally hoped because I’ve had to balance development with everyday life responsibilities. Even with that challenge, I keep coming back to it because I genuinely enjoy solving the technical problems it presents. The project is still in progress, and that reflects how I approach engineering: steady iteration, long-term ownership, and commitment to quality.
+<img src="https://raw.githubusercontent.com/wiki/brentjColoS/ColoradoTrafficTracker/images/profile.jpg" alt="Brent Jackson" width="180">
 
-## Background
-
-I earned a Bachelor of Science in Computer Science from Colorado State University (December 2025). My academic and project work built a foundation in software engineering, algorithms, databases, systems, and networking, which directly supports the architecture and implementation decisions in this project.
-
-I’ve also worked in operations leadership roles, which shaped how I think about execution, accountability, and delivering dependable results under real constraints.
-
-## What I’m Intentionally Learning Through This Project
-
-- Designing service boundaries that stay simple as requirements evolve
-- Improving reliability with retries, timeouts, and defensive error handling
-- Building stronger test and validation workflows for backend services
-- Writing documentation and runbooks that help other developers onboard quickly
-- Connecting backend engineering decisions to real product and operational outcomes
-
-## Contact
-
-- Email: brent.jackson219@gmail.com
+[brent.jackson219@gmail.com](mailto:brent.jackson219@gmail.com)
